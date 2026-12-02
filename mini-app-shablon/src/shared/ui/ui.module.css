@@ -1,0 +1,410 @@
+/* ---------- Page & header ---------- */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 24px;
+}
+
+.withBar {
+  padding-bottom: calc(var(--bottom-bar) + var(--safe-bottom) + 16px);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto);
+  column-gap: 8px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 8px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-section-bg);
+}
+
+.headerTitle {
+  margin: 0;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.headerRight {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.headerBack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.title {
+  margin: 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-title);
+}
+
+/* ---------- Card & section ---------- */
+.card {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-section-bg);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  color: var(--color-text);
+}
+
+.sectionHead svg {
+  flex-shrink: 0;
+}
+
+.iconCircle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-icon-bg);
+  color: var(--color-text);
+}
+
+.iconAccent {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.secondary {
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+}
+.ghost {
+  background: transparent;
+  color: var(--color-link);
+}
+.danger {
+  background: var(--color-secondary-bg);
+  color: var(--color-destructive);
+}
+.large {
+  min-height: 60px;
+  border-radius: 18px;
+  font-size: 19px;
+}
+.block {
+  width: 100%;
+}
+
+/* ---------- Bottom bar ---------- */
+.bottomBar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  padding: 14px 16px calc(14px + var(--safe-bottom));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-section-bg);
+  box-shadow: var(--shadow-bar);
+}
+
+/* ---------- Chips ---------- */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -18px;
+  padding: 0 18px;
+  /* o'ngda davomi borligi sezilsin: chekka yumshoq so'nadi */
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  scroll-padding: 0 18px;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chipsWrap {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.chipActive {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-title);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.banner svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.bannerTitle {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+  font: inherit;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-accent);
+}
+.input::placeholder {
+  color: var(--color-hint);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.fieldHint {
+  font-size: 13px;
+  color: var(--color-hint);
+}
+
+.error {
+  font-size: 14px;
+  color: var(--color-destructive);
+}
+
+.select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-hint) 50%),
+    linear-gradient(135deg, var(--color-hint) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.textarea {
+  min-height: 52px;
+  padding: 14px 16px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+/* ---------- Misc ---------- */
+.spinner {
+  display: inline-block;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.7;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40vh;
+  text-align: center;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-hint);
+}
+
+/* ---------- CarPicker ---------- */
+.carPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.carPickerLabel {
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.carPickerMore {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---------- Logo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.logoWord {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-title);
+}
+
+.supportLine {
+  display: block;
+  margin-top: 6px;
+}
+
+.supportLink {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-icon-bg);
+}
+
+.supportBlock {
+  border: 1.5px solid var(--color-accent);
+}
+
+.supportText {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-hint);
+}
+
+.supportPhone {
+  display: block;
+  margin: 0 0 12px;
+  /* tor ekranda (Android, katta shrift) ikki qatorga bo'linmasin: ekranga qarab kichrayadi */
+  font-size: clamp(20px, 7.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--color-accent);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.supportButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

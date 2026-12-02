@@ -1,0 +1,79 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.step::before {
+  counter-increment: step;
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.q {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--color-secondary-bg);
+}
+
+.q summary {
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.q summary::-webkit-details-marker {
+  display: none;
+}
+
+.q summary::before {
+  content: '+ ';
+  color: var(--color-accent);
+}
+
+.q[open] summary::before {
+  content: '− ';
+}
+
+.q p {
+  margin: 10px 0 0;
+  color: var(--color-hint);
+  line-height: 1.45;
+}
+
+.cta {
+  display: flex;
+  gap: 10px;
+}
+
+.cta > * {
+  flex: 1;
+}

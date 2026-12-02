@@ -1,0 +1,1368 @@
+{
+  "regions": {
+    "toshkent_sh": {
+      "uz": "Toshkent shahri",
+      "ru": "город Ташкент",
+      "center": null,
+      "items": [
+        {
+          "code": "bektemir",
+          "type": "district",
+          "uz": "Bektemir tumani",
+          "ru": "Бектемирский район"
+        },
+        {
+          "code": "mirobod",
+          "type": "district",
+          "uz": "Mirobod tumani",
+          "ru": "Мирабадский район"
+        },
+        {
+          "code": "mirzo_ulugbek",
+          "type": "district",
+          "uz": "Mirzo Ulugʻbek tumani",
+          "ru": "Мирзо-Улугбекский район"
+        },
+        {
+          "code": "olmazor",
+          "type": "district",
+          "uz": "Olmazor tumani",
+          "ru": "Алмазарский район"
+        },
+        {
+          "code": "sergeli",
+          "type": "district",
+          "uz": "Sergeli tumani",
+          "ru": "Сергелийский район"
+        },
+        {
+          "code": "uchtepa",
+          "type": "district",
+          "uz": "Uchtepa tumani",
+          "ru": "Учтепинский район"
+        },
+        {
+          "code": "yakkasaroy",
+          "type": "district",
+          "uz": "Yakkasaroy tumani",
+          "ru": "Яккасарайский район"
+        },
+        {
+          "code": "yangihayot",
+          "type": "district",
+          "uz": "Yangihayot tumani",
+          "ru": "Янгихаётский район"
+        },
+        {
+          "code": "yashnobod",
+          "type": "district",
+          "uz": "Yashnobod tumani",
+          "ru": "Яшнабадский район"
+        },
+        {
+          "code": "yunusobod",
+          "type": "district",
+          "uz": "Yunusobod tumani",
+          "ru": "Юнусабадский район"
+        },
+        {
+          "code": "shayxontohur",
+          "type": "district",
+          "uz": "Shayxontohur tumani",
+          "ru": "Шайхантахурский район"
+        },
+        {
+          "code": "chilonzor",
+          "type": "district",
+          "uz": "Chilonzor tumani",
+          "ru": "Чиланзарский район"
+        }
+      ]
+    },
+    "toshkent_v": {
+      "uz": "Toshkent viloyati",
+      "ru": "Ташкентская область",
+      "center": "nurafshon",
+      "items": [
+        {
+          "code": "nurafshon",
+          "type": "city",
+          "uz": "Nurafshon shahri",
+          "ru": "Нурафшан"
+        },
+        {
+          "code": "angren",
+          "type": "city",
+          "uz": "Angren shahri",
+          "ru": "Ангрен"
+        },
+        {
+          "code": "bekobod_sh",
+          "type": "city",
+          "uz": "Bekobod shahri",
+          "ru": "Бекабад"
+        },
+        {
+          "code": "ohangaron_sh",
+          "type": "city",
+          "uz": "Ohangaron shahri",
+          "ru": "Ахангаран"
+        },
+        {
+          "code": "olmaliq",
+          "type": "city",
+          "uz": "Olmaliq shahri",
+          "ru": "Алмалык"
+        },
+        {
+          "code": "yangiyol_sh",
+          "type": "city",
+          "uz": "Yangiyoʻl shahri",
+          "ru": "Янгиюль"
+        },
+        {
+          "code": "chirchiq",
+          "type": "city",
+          "uz": "Chirchiq shahri",
+          "ru": "Чирчик"
+        },
+        {
+          "code": "bekobod",
+          "type": "district",
+          "uz": "Bekobod tumani",
+          "ru": "Бекабадский район"
+        },
+        {
+          "code": "boka",
+          "type": "district",
+          "uz": "Boʻka tumani",
+          "ru": "Букинский район"
+        },
+        {
+          "code": "bostonliq",
+          "type": "district",
+          "uz": "Boʻstonliq tumani",
+          "ru": "Бостанлыкский район"
+        },
+        {
+          "code": "ohangaron",
+          "type": "district",
+          "uz": "Ohangaron tumani",
+          "ru": "Ахангаранский район"
+        },
+        {
+          "code": "oqqorgon",
+          "type": "district",
+          "uz": "Oqqoʻrgʻon tumani",
+          "ru": "Аккурганский район"
+        },
+        {
+          "code": "parkent",
+          "type": "district",
+          "uz": "Parkent tumani",
+          "ru": "Паркентский район"
+        },
+        {
+          "code": "piskent",
+          "type": "district",
+          "uz": "Piskent tumani",
+          "ru": "Пскентский район"
+        },
+        {
+          "code": "qibray",
+          "type": "district",
+          "uz": "Qibray tumani",
+          "ru": "Кибрайский район"
+        },
+        {
+          "code": "quyichirchiq",
+          "type": "district",
+          "uz": "Quyichirchiq tumani",
+          "ru": "Куйичирчикский район"
+        },
+        {
+          "code": "toshkent",
+          "type": "district",
+          "uz": "Toshkent tumani",
+          "ru": "Ташкентский район"
+        },
+        {
+          "code": "yangiyol",
+          "type": "district",
+          "uz": "Yangiyoʻl tumani",
+          "ru": "Янгиюльский район"
+        },
+        {
+          "code": "yuqorichirchiq",
+          "type": "district",
+          "uz": "Yuqorichirchiq tumani",
+          "ru": "Юкоричирчикский район"
+        },
+        {
+          "code": "zangiota",
+          "type": "district",
+          "uz": "Zangiota tumani",
+          "ru": "Зангиатинский район"
+        },
+        {
+          "code": "ortachirchiq",
+          "type": "district",
+          "uz": "Oʻrtachirchiq tumani",
+          "ru": "Уртачирчикский район"
+        },
+        {
+          "code": "chinoz",
+          "type": "district",
+          "uz": "Chinoz tumani",
+          "ru": "Чиназский район"
+        }
+      ]
+    },
+    "andijon": {
+      "uz": "Andijon viloyati",
+      "ru": "Андижанская область",
+      "center": "andijon_sh",
+      "items": [
+        {
+          "code": "andijon_sh",
+          "type": "city",
+          "uz": "Andijon shahri",
+          "ru": "Андижан"
+        },
+        {
+          "code": "xonobod",
+          "type": "city",
+          "uz": "Xonobod shahri",
+          "ru": "Ханабад"
+        },
+        {
+          "code": "andijon",
+          "type": "district",
+          "uz": "Andijon tumani",
+          "ru": "Андижанский район"
+        },
+        {
+          "code": "asaka",
+          "type": "district",
+          "uz": "Asaka tumani",
+          "ru": "Асакинский район"
+        },
+        {
+          "code": "baliqchi",
+          "type": "district",
+          "uz": "Baliqchi tumani",
+          "ru": "Балыкчинский район"
+        },
+        {
+          "code": "buloqboshi",
+          "type": "district",
+          "uz": "Buloqboshi tumani",
+          "ru": "Булакбашинский район"
+        },
+        {
+          "code": "boston",
+          "type": "district",
+          "uz": "Boʻston tumani",
+          "ru": "Бустонский район"
+        },
+        {
+          "code": "izboskan",
+          "type": "district",
+          "uz": "Izboskan tumani",
+          "ru": "Избасканский район"
+        },
+        {
+          "code": "jalaquduq",
+          "type": "district",
+          "uz": "Jalaquduq tumani",
+          "ru": "Джалакудукский район"
+        },
+        {
+          "code": "marhamat",
+          "type": "district",
+          "uz": "Marhamat tumani",
+          "ru": "Мархаматский район"
+        },
+        {
+          "code": "oltinkol",
+          "type": "district",
+          "uz": "Oltinkoʻl tumani",
+          "ru": "Алтынкульский район"
+        },
+        {
+          "code": "paxtaobod",
+          "type": "district",
+          "uz": "Paxtaobod tumani",
+          "ru": "Пахтаабадский район"
+        },
+        {
+          "code": "qorgontepa",
+          "type": "district",
+          "uz": "Qoʻrgʻontepa tumani",
+          "ru": "Кургантепинский район"
+        },
+        {
+          "code": "ulugnor",
+          "type": "district",
+          "uz": "Ulugʻnor tumani",
+          "ru": "Улугнорский район"
+        },
+        {
+          "code": "xojaobod",
+          "type": "district",
+          "uz": "Xoʻjaobod tumani",
+          "ru": "Ходжаабадский район"
+        },
+        {
+          "code": "shahrixon",
+          "type": "district",
+          "uz": "Shahrixon tumani",
+          "ru": "Шахриханский район"
+        }
+      ]
+    },
+    "buxoro": {
+      "uz": "Buxoro viloyati",
+      "ru": "Бухарская область",
+      "center": "buxoro_sh",
+      "items": [
+        {
+          "code": "buxoro_sh",
+          "type": "city",
+          "uz": "Buxoro shahri",
+          "ru": "Бухара"
+        },
+        {
+          "code": "kogon_sh",
+          "type": "city",
+          "uz": "Kogon shahri",
+          "ru": "Каган"
+        },
+        {
+          "code": "buxoro",
+          "type": "district",
+          "uz": "Buxoro tumani",
+          "ru": "Бухарский район"
+        },
+        {
+          "code": "jondor",
+          "type": "district",
+          "uz": "Jondor tumani",
+          "ru": "Жондорский район"
+        },
+        {
+          "code": "kogon",
+          "type": "district",
+          "uz": "Kogon tumani",
+          "ru": "Каганский район"
+        },
+        {
+          "code": "olot",
+          "type": "district",
+          "uz": "Olot tumani",
+          "ru": "Алатский район"
+        },
+        {
+          "code": "peshku",
+          "type": "district",
+          "uz": "Peshku tumani",
+          "ru": "Пешкунский район"
+        },
+        {
+          "code": "qorakol",
+          "type": "district",
+          "uz": "Qorakoʻl tumani",
+          "ru": "Каракульский район"
+        },
+        {
+          "code": "qorovulbozor",
+          "type": "district",
+          "uz": "Qorovulbozor tumani",
+          "ru": "Караулбазарский район"
+        },
+        {
+          "code": "romitan",
+          "type": "district",
+          "uz": "Romitan tumani",
+          "ru": "Ромитанский район"
+        },
+        {
+          "code": "vobkent",
+          "type": "district",
+          "uz": "Vobkent tumani",
+          "ru": "Вабкентский район"
+        },
+        {
+          "code": "gijduvon",
+          "type": "district",
+          "uz": "Gʻijduvon tumani",
+          "ru": "Гиждуванский район"
+        },
+        {
+          "code": "shofirkon",
+          "type": "district",
+          "uz": "Shofirkon tumani",
+          "ru": "Шафирканский район"
+        }
+      ]
+    },
+    "fargona": {
+      "uz": "Fargʻona viloyati",
+      "ru": "Ферганская область",
+      "center": "fargona_sh",
+      "items": [
+        {
+          "code": "fargona_sh",
+          "type": "city",
+          "uz": "Fargʻona shahri",
+          "ru": "Фергана"
+        },
+        {
+          "code": "margilon",
+          "type": "city",
+          "uz": "Margʻilon shahri",
+          "ru": "Маргилан"
+        },
+        {
+          "code": "quvasoy",
+          "type": "city",
+          "uz": "Quvasoy shahri",
+          "ru": "Кувасай"
+        },
+        {
+          "code": "qoqon",
+          "type": "city",
+          "uz": "Qoʻqon shahri",
+          "ru": "Коканд"
+        },
+        {
+          "code": "bagdod",
+          "type": "district",
+          "uz": "Bagʻdod tumani",
+          "ru": "Багдадский район"
+        },
+        {
+          "code": "beshariq",
+          "type": "district",
+          "uz": "Beshariq tumani",
+          "ru": "Бешарыкский район"
+        },
+        {
+          "code": "buvayda",
+          "type": "district",
+          "uz": "Buvayda tumani",
+          "ru": "Бувайдинский район"
+        },
+        {
+          "code": "dangara",
+          "type": "district",
+          "uz": "Dangʻara tumani",
+          "ru": "Дангаринский район"
+        },
+        {
+          "code": "fargona",
+          "type": "district",
+          "uz": "Fargʻona tumani",
+          "ru": "Ферганский район"
+        },
+        {
+          "code": "furqat",
+          "type": "district",
+          "uz": "Furqat tumani",
+          "ru": "Фуркатский район"
+        },
+        {
+          "code": "oltiariq",
+          "type": "district",
+          "uz": "Oltiariq tumani",
+          "ru": "Алтыарыкский район"
+        },
+        {
+          "code": "quva",
+          "type": "district",
+          "uz": "Quva tumani",
+          "ru": "Кувинский район"
+        },
+        {
+          "code": "qoshtepa",
+          "type": "district",
+          "uz": "Qoʻshtepa tumani",
+          "ru": "Куштепинский район"
+        },
+        {
+          "code": "rishton",
+          "type": "district",
+          "uz": "Rishton tumani",
+          "ru": "Риштанский район"
+        },
+        {
+          "code": "sox",
+          "type": "district",
+          "uz": "Soʻx tumani",
+          "ru": "Сохский район"
+        },
+        {
+          "code": "toshloq",
+          "type": "district",
+          "uz": "Toshloq tumani",
+          "ru": "Ташлакский район"
+        },
+        {
+          "code": "uchkoprik",
+          "type": "district",
+          "uz": "Uchkoʻprik tumani",
+          "ru": "Учкуприкский район"
+        },
+        {
+          "code": "yozyovon",
+          "type": "district",
+          "uz": "Yozyovon tumani",
+          "ru": "Язъяванский район"
+        },
+        {
+          "code": "ozbekiston",
+          "type": "district",
+          "uz": "Oʻzbekiston tumani",
+          "ru": "Узбекистанский район"
+        }
+      ]
+    },
+    "jizzax": {
+      "uz": "Jizzax viloyati",
+      "ru": "Джизакская область",
+      "center": "jizzax",
+      "items": [
+        {
+          "code": "jizzax",
+          "type": "city",
+          "uz": "Jizzax shahri",
+          "ru": "Джизак"
+        },
+        {
+          "code": "arnasoy",
+          "type": "district",
+          "uz": "Arnasoy tumani",
+          "ru": "Арнасайский район"
+        },
+        {
+          "code": "baxmal",
+          "type": "district",
+          "uz": "Baxmal tumani",
+          "ru": "Бахмальский район"
+        },
+        {
+          "code": "dostlik",
+          "type": "district",
+          "uz": "Doʻstlik tumani",
+          "ru": "Дустликский район"
+        },
+        {
+          "code": "forish",
+          "type": "district",
+          "uz": "Forish tumani",
+          "ru": "Фаришский район"
+        },
+        {
+          "code": "mirzachol",
+          "type": "district",
+          "uz": "Mirzachoʻl tumani",
+          "ru": "Мирзачульский район"
+        },
+        {
+          "code": "paxtakor",
+          "type": "district",
+          "uz": "Paxtakor tumani",
+          "ru": "Пахтакорский район"
+        },
+        {
+          "code": "yangiobod",
+          "type": "district",
+          "uz": "Yangiobod tumani",
+          "ru": "Янгиабадский район"
+        },
+        {
+          "code": "zafarobod",
+          "type": "district",
+          "uz": "Zafarobod tumani",
+          "ru": "Зафарабадский район"
+        },
+        {
+          "code": "zarbdor",
+          "type": "district",
+          "uz": "Zarbdor tumani",
+          "ru": "Зарбдарский район"
+        },
+        {
+          "code": "zomin",
+          "type": "district",
+          "uz": "Zomin tumani",
+          "ru": "Заминский район"
+        },
+        {
+          "code": "gallaorol",
+          "type": "district",
+          "uz": "Gʻallaorol tumani",
+          "ru": "Галляаральский район"
+        },
+        {
+          "code": "sharof_rashidov",
+          "type": "district",
+          "uz": "Sharof Rashidov tumani",
+          "ru": "Шараф-Рашидовский район"
+        }
+      ]
+    },
+    "xorazm": {
+      "uz": "Xorazm viloyati",
+      "ru": "Хорезмская область",
+      "center": "urganch_sh",
+      "items": [
+        {
+          "code": "urganch_sh",
+          "type": "city",
+          "uz": "Urganch shahri",
+          "ru": "Ургенч"
+        },
+        {
+          "code": "xiva_sh",
+          "type": "city",
+          "uz": "Xiva shahri",
+          "ru": "Хива"
+        },
+        {
+          "code": "bogot",
+          "type": "district",
+          "uz": "Bogʻot tumani",
+          "ru": "Багатский район"
+        },
+        {
+          "code": "gurlan",
+          "type": "district",
+          "uz": "Gurlan tumani",
+          "ru": "Гурленский район"
+        },
+        {
+          "code": "hazorasp",
+          "type": "district",
+          "uz": "Hazorasp tumani",
+          "ru": "Хазараспский район"
+        },
+        {
+          "code": "qoshkopir",
+          "type": "district",
+          "uz": "Qoʻshkoʻpir tumani",
+          "ru": "Кошкупырский район"
+        },
+        {
+          "code": "tuproqqala",
+          "type": "district",
+          "uz": "Tuproqqalʼa tumani",
+          "ru": "Тупроккалинский район"
+        },
+        {
+          "code": "urganch",
+          "type": "district",
+          "uz": "Urganch tumani",
+          "ru": "Ургенчский район"
+        },
+        {
+          "code": "xiva",
+          "type": "district",
+          "uz": "Xiva tumani",
+          "ru": "Хивинский район"
+        },
+        {
+          "code": "xonqa",
+          "type": "district",
+          "uz": "Xonqa tumani",
+          "ru": "Ханкинский район"
+        },
+        {
+          "code": "yangiariq",
+          "type": "district",
+          "uz": "Yangiariq tumani",
+          "ru": "Янгиарыкский район"
+        },
+        {
+          "code": "yangibozor",
+          "type": "district",
+          "uz": "Yangibozor tumani",
+          "ru": "Янгибазарский район"
+        },
+        {
+          "code": "shovot",
+          "type": "district",
+          "uz": "Shovot tumani",
+          "ru": "Шаватский район"
+        }
+      ]
+    },
+    "namangan": {
+      "uz": "Namangan viloyati",
+      "ru": "Наманганская область",
+      "center": "namangan_sh",
+      "items": [
+        {
+          "code": "namangan_sh",
+          "type": "city",
+          "uz": "Namangan shahri",
+          "ru": "Наманган"
+        },
+        {
+          "code": "kosonsoy",
+          "type": "district",
+          "uz": "Kosonsoy tumani",
+          "ru": "Касансайский район"
+        },
+        {
+          "code": "mingbuloq",
+          "type": "district",
+          "uz": "Mingbuloq tumani",
+          "ru": "Мингбулакский район"
+        },
+        {
+          "code": "namangan",
+          "type": "district",
+          "uz": "Namangan tumani",
+          "ru": "Наманганский район"
+        },
+        {
+          "code": "norin",
+          "type": "district",
+          "uz": "Norin tumani",
+          "ru": "Нарынский район"
+        },
+        {
+          "code": "pop",
+          "type": "district",
+          "uz": "Pop tumani",
+          "ru": "Папский район"
+        },
+        {
+          "code": "toraqorgon",
+          "type": "district",
+          "uz": "Toʻraqoʻrgʻon tumani",
+          "ru": "Туракурганский район"
+        },
+        {
+          "code": "uychi",
+          "type": "district",
+          "uz": "Uychi tumani",
+          "ru": "Уйчинский район"
+        },
+        {
+          "code": "uchqorgon",
+          "type": "district",
+          "uz": "Uchqoʻrgʻon tumani",
+          "ru": "Учкурганский район"
+        },
+        {
+          "code": "yangiqorgon",
+          "type": "district",
+          "uz": "Yangiqoʻrgʻon tumani",
+          "ru": "Янгикурганский район"
+        },
+        {
+          "code": "chortoq",
+          "type": "district",
+          "uz": "Chortoq tumani",
+          "ru": "Чартакский район"
+        },
+        {
+          "code": "chust",
+          "type": "district",
+          "uz": "Chust tumani",
+          "ru": "Чустский район"
+        }
+      ]
+    },
+    "navoiy": {
+      "uz": "Navoiy viloyati",
+      "ru": "Навоийская область",
+      "center": "navoiy",
+      "items": [
+        {
+          "code": "navoiy",
+          "type": "city",
+          "uz": "Navoiy shahri",
+          "ru": "Навои"
+        },
+        {
+          "code": "zarafshon",
+          "type": "city",
+          "uz": "Zarafshon shahri",
+          "ru": "Зарафшан"
+        },
+        {
+          "code": "gozgon",
+          "type": "city",
+          "uz": "Gʻozgʻon shahri",
+          "ru": "Газган"
+        },
+        {
+          "code": "karmana",
+          "type": "district",
+          "uz": "Karmana tumani",
+          "ru": "Карманинский район"
+        },
+        {
+          "code": "konimex",
+          "type": "district",
+          "uz": "Konimex tumani",
+          "ru": "Канимехский район"
+        },
+        {
+          "code": "navbahor",
+          "type": "district",
+          "uz": "Navbahor tumani",
+          "ru": "Навбахорский район"
+        },
+        {
+          "code": "nurota",
+          "type": "district",
+          "uz": "Nurota tumani",
+          "ru": "Нуратинский район"
+        },
+        {
+          "code": "qiziltepa",
+          "type": "district",
+          "uz": "Qiziltepa tumani",
+          "ru": "Кызылтепинский район"
+        },
+        {
+          "code": "tomdi",
+          "type": "district",
+          "uz": "Tomdi tumani",
+          "ru": "Тамдынский район"
+        },
+        {
+          "code": "uchquduq",
+          "type": "district",
+          "uz": "Uchquduq tumani",
+          "ru": "Учкудукский район"
+        },
+        {
+          "code": "xatirchi",
+          "type": "district",
+          "uz": "Xatirchi tumani",
+          "ru": "Хатырчинский район"
+        }
+      ]
+    },
+    "qashqadaryo": {
+      "uz": "Qashqadaryo viloyati",
+      "ru": "Кашкадарьинская область",
+      "center": "qarshi_sh",
+      "items": [
+        {
+          "code": "qarshi_sh",
+          "type": "city",
+          "uz": "Qarshi shahri",
+          "ru": "Карши"
+        },
+        {
+          "code": "shahrisabz_sh",
+          "type": "city",
+          "uz": "Shahrisabz shahri",
+          "ru": "Шахрисабз"
+        },
+        {
+          "code": "dehqonobod",
+          "type": "district",
+          "uz": "Dehqonobod tumani",
+          "ru": "Дехканабадский район"
+        },
+        {
+          "code": "kasbi",
+          "type": "district",
+          "uz": "Kasbi tumani",
+          "ru": "Касбийский район"
+        },
+        {
+          "code": "kitob",
+          "type": "district",
+          "uz": "Kitob tumani",
+          "ru": "Китабский район"
+        },
+        {
+          "code": "koson",
+          "type": "district",
+          "uz": "Koson tumani",
+          "ru": "Касанский район"
+        },
+        {
+          "code": "kokdala",
+          "type": "district",
+          "uz": "Koʻkdala tumani",
+          "ru": "Кукдалинский район"
+        },
+        {
+          "code": "mirishkor",
+          "type": "district",
+          "uz": "Mirishkor tumani",
+          "ru": "Миришкорский район"
+        },
+        {
+          "code": "muborak",
+          "type": "district",
+          "uz": "Muborak tumani",
+          "ru": "Мубарекский район"
+        },
+        {
+          "code": "nishon",
+          "type": "district",
+          "uz": "Nishon tumani",
+          "ru": "Нишанский район"
+        },
+        {
+          "code": "qamashi",
+          "type": "district",
+          "uz": "Qamashi tumani",
+          "ru": "Камашинский район"
+        },
+        {
+          "code": "qarshi",
+          "type": "district",
+          "uz": "Qarshi tumani",
+          "ru": "Каршинский район"
+        },
+        {
+          "code": "yakkabog",
+          "type": "district",
+          "uz": "Yakkabogʻ tumani",
+          "ru": "Яккабагский район"
+        },
+        {
+          "code": "guzor",
+          "type": "district",
+          "uz": "Gʻuzor tumani",
+          "ru": "Гузарский район"
+        },
+        {
+          "code": "shahrisabz",
+          "type": "district",
+          "uz": "Shahrisabz tumani",
+          "ru": "Шахрисабзский район"
+        },
+        {
+          "code": "chiroqchi",
+          "type": "district",
+          "uz": "Chiroqchi tumani",
+          "ru": "Чиракчинский район"
+        }
+      ]
+    },
+    "qoraqalpogiston": {
+      "uz": "Qoraqalpogʻiston Respublikasi",
+      "ru": "Республика Каракалпакстан",
+      "center": "nukus_sh",
+      "items": [
+        {
+          "code": "nukus_sh",
+          "type": "city",
+          "uz": "Nukus shahri",
+          "ru": "Нукус"
+        },
+        {
+          "code": "amudaryo",
+          "type": "district",
+          "uz": "Amudaryo tumani",
+          "ru": "Амударьинский район"
+        },
+        {
+          "code": "beruniy",
+          "type": "district",
+          "uz": "Beruniy tumani",
+          "ru": "Берунийский район"
+        },
+        {
+          "code": "bozatov",
+          "type": "district",
+          "uz": "Boʻzatov tumani",
+          "ru": "Бозатауский район"
+        },
+        {
+          "code": "ellikqala",
+          "type": "district",
+          "uz": "Ellikqalʼa tumani",
+          "ru": "Элликкалинский район"
+        },
+        {
+          "code": "kegeyli",
+          "type": "district",
+          "uz": "Kegeyli tumani",
+          "ru": "Кегейлийский район"
+        },
+        {
+          "code": "moynoq",
+          "type": "district",
+          "uz": "Moʻynoq tumani",
+          "ru": "Муйнакский район"
+        },
+        {
+          "code": "nukus",
+          "type": "district",
+          "uz": "Nukus tumani",
+          "ru": "Нукусский район"
+        },
+        {
+          "code": "qanlikol",
+          "type": "district",
+          "uz": "Qanlikoʻl tumani",
+          "ru": "Канлыкульский район"
+        },
+        {
+          "code": "qoraozak",
+          "type": "district",
+          "uz": "Qoraoʻzak tumani",
+          "ru": "Караузякский район"
+        },
+        {
+          "code": "qongirot",
+          "type": "district",
+          "uz": "Qoʻngʻirot tumani",
+          "ru": "Кунградский район"
+        },
+        {
+          "code": "taxiatosh",
+          "type": "district",
+          "uz": "Taxiatosh tumani",
+          "ru": "Тахиаташский район"
+        },
+        {
+          "code": "taxtakopir",
+          "type": "district",
+          "uz": "Taxtakoʻpir tumani",
+          "ru": "Тахтакупырский район"
+        },
+        {
+          "code": "tortkol",
+          "type": "district",
+          "uz": "Toʻrtkoʻl tumani",
+          "ru": "Турткульский район"
+        },
+        {
+          "code": "xojayli",
+          "type": "district",
+          "uz": "Xoʻjayli tumani",
+          "ru": "Ходжейлийский район"
+        },
+        {
+          "code": "shumanay",
+          "type": "district",
+          "uz": "Shumanay tumani",
+          "ru": "Шуманайский район"
+        },
+        {
+          "code": "chimboy",
+          "type": "district",
+          "uz": "Chimboy tumani",
+          "ru": "Чимбайский район"
+        }
+      ]
+    },
+    "samarqand": {
+      "uz": "Samarqand viloyati",
+      "ru": "Самаркандская область",
+      "center": "samarqand_sh",
+      "items": [
+        {
+          "code": "samarqand_sh",
+          "type": "city",
+          "uz": "Samarqand shahri",
+          "ru": "Самарканд"
+        },
+        {
+          "code": "kattaqorgon_sh",
+          "type": "city",
+          "uz": "Kattaqoʻrgʻon shahri",
+          "ru": "Каттакурган"
+        },
+        {
+          "code": "bulungur",
+          "type": "district",
+          "uz": "Bulungʻur tumani",
+          "ru": "Булунгурский район"
+        },
+        {
+          "code": "ishtixon",
+          "type": "district",
+          "uz": "Ishtixon tumani",
+          "ru": "Иштыханский район"
+        },
+        {
+          "code": "jomboy",
+          "type": "district",
+          "uz": "Jomboy tumani",
+          "ru": "Джамбайский район"
+        },
+        {
+          "code": "kattaqorgon",
+          "type": "district",
+          "uz": "Kattaqoʻrgʻon tumani",
+          "ru": "Каттакурганский район"
+        },
+        {
+          "code": "narpay",
+          "type": "district",
+          "uz": "Narpay tumani",
+          "ru": "Нарпайский район"
+        },
+        {
+          "code": "nurobod",
+          "type": "district",
+          "uz": "Nurobod tumani",
+          "ru": "Нурабадский район"
+        },
+        {
+          "code": "oqdaryo",
+          "type": "district",
+          "uz": "Oqdaryo tumani",
+          "ru": "Акдарьинский район"
+        },
+        {
+          "code": "pastdargom",
+          "type": "district",
+          "uz": "Pastdargʻom tumani",
+          "ru": "Пастдаргомский район"
+        },
+        {
+          "code": "paxtachi",
+          "type": "district",
+          "uz": "Paxtachi tumani",
+          "ru": "Пахтачийский район"
+        },
+        {
+          "code": "payariq",
+          "type": "district",
+          "uz": "Payariq tumani",
+          "ru": "Пайарыкский район"
+        },
+        {
+          "code": "qoshrabot",
+          "type": "district",
+          "uz": "Qoʻshrabot tumani",
+          "ru": "Кошрабадский район"
+        },
+        {
+          "code": "toyloq",
+          "type": "district",
+          "uz": "Toyloq tumani",
+          "ru": "Тайлакский район"
+        },
+        {
+          "code": "urgut",
+          "type": "district",
+          "uz": "Urgut tumani",
+          "ru": "Ургутский район"
+        }
+      ]
+    },
+    "sirdaryo": {
+      "uz": "Sirdaryo viloyati",
+      "ru": "Сырдарьинская область",
+      "center": "guliston_sh",
+      "items": [
+        {
+          "code": "guliston_sh",
+          "type": "city",
+          "uz": "Guliston shahri",
+          "ru": "Гулистан"
+        },
+        {
+          "code": "yangiyer",
+          "type": "city",
+          "uz": "Yangiyer shahri",
+          "ru": "Янгиер"
+        },
+        {
+          "code": "shirin",
+          "type": "city",
+          "uz": "Shirin shahri",
+          "ru": "Ширин"
+        },
+        {
+          "code": "boyovut",
+          "type": "district",
+          "uz": "Boyovut tumani",
+          "ru": "Баяутский район"
+        },
+        {
+          "code": "guliston",
+          "type": "district",
+          "uz": "Guliston tumani",
+          "ru": "Гулистанский район"
+        },
+        {
+          "code": "mirzaobod",
+          "type": "district",
+          "uz": "Mirzaobod tumani",
+          "ru": "Мирзаабадский район"
+        },
+        {
+          "code": "oqoltin",
+          "type": "district",
+          "uz": "Oqoltin tumani",
+          "ru": "Акалтынский район"
+        },
+        {
+          "code": "sardoba",
+          "type": "district",
+          "uz": "Sardoba tumani",
+          "ru": "Сардобинский район"
+        },
+        {
+          "code": "sayxunobod",
+          "type": "district",
+          "uz": "Sayxunobod tumani",
+          "ru": "Сайхунабадский район"
+        },
+        {
+          "code": "sirdaryo",
+          "type": "district",
+          "uz": "Sirdaryo tumani",
+          "ru": "Сырдарьинский район"
+        },
+        {
+          "code": "xovos",
+          "type": "district",
+          "uz": "Xovos tumani",
+          "ru": "Хавастский район"
+        }
+      ]
+    },
+    "surxondaryo": {
+      "uz": "Surxondaryo viloyati",
+      "ru": "Сурхандарьинская область",
+      "center": "termiz_sh",
+      "items": [
+        {
+          "code": "termiz_sh",
+          "type": "city",
+          "uz": "Termiz shahri",
+          "ru": "Термез"
+        },
+        {
+          "code": "angor",
+          "type": "district",
+          "uz": "Angor tumani",
+          "ru": "Ангорский район"
+        },
+        {
+          "code": "bandixon",
+          "type": "district",
+          "uz": "Bandixon tumani",
+          "ru": "Бандиханский район"
+        },
+        {
+          "code": "boysun",
+          "type": "district",
+          "uz": "Boysun tumani",
+          "ru": "Байсунский район"
+        },
+        {
+          "code": "denov",
+          "type": "district",
+          "uz": "Denov tumani",
+          "ru": "Денауский район"
+        },
+        {
+          "code": "jarqorgon",
+          "type": "district",
+          "uz": "Jarqoʻrgʻon tumani",
+          "ru": "Джаркурганский район"
+        },
+        {
+          "code": "muzrabot",
+          "type": "district",
+          "uz": "Muzrabot tumani",
+          "ru": "Музрабадский район"
+        },
+        {
+          "code": "oltinsoy",
+          "type": "district",
+          "uz": "Oltinsoy tumani",
+          "ru": "Алтынсайский район"
+        },
+        {
+          "code": "qiziriq",
+          "type": "district",
+          "uz": "Qiziriq tumani",
+          "ru": "Кизирикский район"
+        },
+        {
+          "code": "qumqorgon",
+          "type": "district",
+          "uz": "Qumqoʻrgʻon tumani",
+          "ru": "Кумкурганский район"
+        },
+        {
+          "code": "sariosiyo",
+          "type": "district",
+          "uz": "Sariosiyo tumani",
+          "ru": "Сариасийский район"
+        },
+        {
+          "code": "termiz",
+          "type": "district",
+          "uz": "Termiz tumani",
+          "ru": "Термезский район"
+        },
+        {
+          "code": "uzun",
+          "type": "district",
+          "uz": "Uzun tumani",
+          "ru": "Узунский район"
+        },
+        {
+          "code": "sherobod",
+          "type": "district",
+          "uz": "Sherobod tumani",
+          "ru": "Шерабадский район"
+        },
+        {
+          "code": "shorchi",
+          "type": "district",
+          "uz": "Shoʻrchi tumani",
+          "ru": "Шурчинский район"
+        }
+      ]
+    }
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Districts_of_Uzbekistan",
+    "https://www.qrstat.uz/images/Nashrlar/Press-relizlar/2025/Demografiya_va_mehnat_statistikasi/Demografik_holat/yanvar_mart_uz.pdf",
+    "https://www.qashstat.uz/uploads/press25/DM-PR-UZ-09-2025.pdf",
+    "https://samstat.uz/uploads/Press-relizlar/2025/Demografiya/Dem%20yan-sen.pdf",
+    "https://farstat.uz/uploads/press24/DM-PR-12-2024.pdf",
+    "https://www.navstat.uz/images/Nashrlar/Press-relizlar/2025/Demografiya_va_mehnat_statistikasi/Demografik_holat/yanvar-mart-uz.pdf",
+    "https://namstat.uz/images/Pres-Reliz/2024/Demografiya2024_sentabr.pdf",
+    "https://andstat.uz/uploads/docs/1703Demo2024dekabr.pdf",
+    "https://surxonstat.uz/uploads/2026/Aprel/Demografiya_Mart26.pdf",
+    "https://www.xorazmstat.uz/uploads/press-reliz/2026/03/demografik.pdf",
+    "https://buxstat.uz/uploads/press-relizlar/2025/dem/dem_mart.pdf",
+    "https://jizzaxstat.uz/uploads/docs/2024 yil/12/demo uz.pdf",
+    "https://www.toshstat.uz/2025/Demografya/Demografiya.pdf",
+    "https://www.citypopulation.de/en/uzbekistan/admin/UZ27__toshkent/",
+    "https://citypopulation.de/en/uzbekistan/admin/UZ24__sirdaryo",
+    "https://www.spot.uz/ru/2026/08/10/samarkand-expand/",
+    "https://uza.uz/ar/posts/senat-odobril-rasshirenie-territorii-samarkanda_894626",
+    "https://anhor.uz/uzl/news/samarqand-tumani-tugatilmoqda/",
+    "https://en.wikipedia.org/wiki/Davlatobod_District",
+    "https://yuz.uz/uz/news/namangan-shahri-tarkibida-yangi-tuman-tashkil-etilmoqda",
+    "https://www.spot.uz/ru/2024/03/15/district-13/",
+    "https://gazeta.uz/en/2024/03/14/new-tashkent"
+  ],
+  "notes": [
+    "Primary source: 2024-2026 demographic releases of the regional statistics departments (official, list every city of regional subordination and district); cross-checked against en.wikipedia 'Districts of Uzbekistan' (175 districts incl. Tashkent city) and citypopulation.de. All agree except Samarqand district (below).",
+    "Samarqand tumani is EXCLUDED: the Senate on 8 Aug 2026 approved expanding Samarqand city by ~17,226 ha and abolishing Samarqand district (remaining land to Toyloq district). Stat releases before that (2025) still list it, as does Wikipedia. If you want legacy compatibility, re-add {code: 'samarqand', type: 'district', uz: 'Samarqand tumani', ru: 'Самаркандский район'}. Samarqand city keeps code 'samarqand_sh' to match the API example.",
+    "Namangan: Davlatobod tumani (re-created Sep 2020) and Yangi Namangan tumani (2021) are city districts INSIDE Namangan city, not regional districts; the official Namangan stat release lists only Namangan sh. + 11 districts, so they are not separate items.",
+    "Tashkent city: 12 districts (Yangihayot created 2020). 'Yangi Toshkent' (planned 13th district from Yuqorichirchiq/Oʻrtachirchiq land) was approved by the Tashkent regional council in Mar 2024 but no Oliy Majlis adoption was found, and the 2025 Tashkent city stat release still lists 12 districts. Not included; re-check.",
+    "Asaka is NOT a city of regional subordination (only Asaka tumani is listed). Andijan cities: Andijon, Xonobod. Denov, Kitob, Chust etc. likewise are district-subordinated towns.",
+    "Navoiy region has 3 cities (Navoiy, Zarafshon, Gʻozgʻon); Fergana 4 (Fargʻona, Margʻilon, Quvasoy, Qoʻqon); Tashkent region 7 (Nurafshon is the center); Sirdaryo 3 (Guliston, Shirin, Yangiyer).",
+    "Karakalpakstan: Taxiatosh is a district (since 2017, ex-city); Boʻzatov created 2019. Spelling 'Qanlikoʻl' used (stat release spells it 'Qonlikoʻl'). Ellikqalʼa uses ʼ (U+02BC).",
+    "City codes get '_sh' only where a same-named district exists in that region (plus samarqand_sh). No district names collide across regions in the current list, so no region prefixes were needed. Item codes are unique across items, but some equal region keys (e.g. district 'andijon', 'namangan', 'buxoro', 'fargona', 'sirdaryo'; city 'jizzax', 'navoiy') — separate namespaces.",
+    "Items sorted in Uzbek Latin alphabet order (A B D E F G H I J K L M N O P Q R S T U V X Y Z Oʻ Gʻ Sh Ch), so e.g. Oʻrtachirchiq, Shahrisabz and Chinoz sort after Z.",
+    "Russian district names use the standard adjectival form + 'район'; Boʻston (Andijan) = 'Бустонский район' (ex-Бозский)."
+  ]
+}

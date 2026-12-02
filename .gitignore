@@ -1,0 +1,26 @@
+# Sirlar — hech qachon git'ga tushmasin
+.env
+.env.*
+!.env.example
+!.env.production.example
+deploy/.env
+deploy/backups/
+
+# Mac va vaqtinchalik
+.DS_Store
+.dev-logs/
+*.log
+
+# Build va kesh
+node_modules/
+mini-app-shablon/dist/
+back-echo-master/bin/
+back-echo-master/.gocache/
+back-echo-master/.gomodcache/
+back-echo-master/.golangci-lint-cache/
+*.test
+*.prof
+
+# IDE
+.idea/
+.vscode/

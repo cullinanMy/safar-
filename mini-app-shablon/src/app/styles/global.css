@@ -1,0 +1,86 @@
+/*
+ * Safar dizayn tokenlari: doim to'q fon, yorqin sariq aksent, katta raqamlar.
+ * Telegram mavzusi va yorug'/qorong'i tanlovi ishlatilmaydi.
+ */
+:root {
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-sm: 12px;
+  --nav-height: 0px;
+  --bottom-bar: 96px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Doim to'q palitra (yorug' rejim yo'q): to'q kulrang fon, sariq aksent. */
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1115;
+  --color-section-bg: #1a1d23;
+  --color-secondary-bg: #262a33;
+  --color-elevated: #2e333d;
+  --color-text: #f4f5f7;
+  --color-title: #ffffff;
+  --color-hint: #8d93a0;
+  --color-link: #ffd23f;
+  --color-accent: #ffd23f;
+  --color-accent-text: #121212;
+  --color-accent-soft: #2a2614;
+  --color-button: var(--color-accent);
+  --color-button-text: var(--color-accent-text);
+  --color-icon-bg: #262a33;
+  --color-destructive: #ff5c5c;
+  --color-success: #3ddc84;
+  --color-hero-from: #0f1115;
+  --color-hero-to: #0f1115;
+  --color-logo-dot: #ffd23f;
+  --shadow-bar: 0 -10px 30px rgb(0 0 0 / 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overscroll-behavior: none;
+}
+
+#root {
+  min-height: var(--tg-viewport-stable-height, 100vh);
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* iOS'da zoom bo'lmasligi uchun */
+}

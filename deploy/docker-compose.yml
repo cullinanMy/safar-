@@ -1,0 +1,101 @@
+# Safar — production (bitta VPS). Ishga tushirish: deploy/setup.sh (birinchi marta) yoki deploy/update.sh
+name: safar
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: safar
+      POSTGRES_USER: safar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env da bo'lishi shart}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safar -d safar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Port tashqariga ochilmaydi — faqat compose tarmog'ida
+
+  migrate:
+    image: postgres:16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ../back-echo-master/db/migrations:/migrations:ro
+      - ./migrate.sh:/migrate.sh:ro
+    entrypoint: ["bash", "/migrate.sh"]
+    restart: "no"
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    image: safar/backend:latest
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    env_file: .env
+    environment:
+      APP_ENV: production
+      HTTP_HOST: 0.0.0.0
+      HTTP_PORT: "8080"
+      DATABASE_DSN: postgres://safar:${POSTGRES_PASSWORD}@postgres:5432/safar?sslmode=disable
+      TELEGRAM_WEB_APP_URL: https://${DOMAIN}
+      HTTP_CORS_ORIGINS: https://${DOMAIN}
+      TELEGRAM_DEV_AUTH: "false"
+      CONFIG_PATH: /app/config.yml
+      # Foydalanuvchi (Telegram ID) bo'yicha daqiqasiga 300; IP bo'yicha ×20 (CGNAT). Caddy X-Forwarded-For beradi
+      HTTP_RATE_LIMIT_GLOBAL_ENABLED: "true"
+      HTTP_RATE_LIMIT_GLOBAL_REQUESTS: "300"
+      HTTP_RATE_LIMIT_GLOBAL_WINDOW_SEC: "60"
+      # Profil va mashina rasmlari shu volume'da (bazada emas)
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
+    expose: ["8080"]
+
+  bot:
+    image: safar/backend:latest
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    entrypoint: ["/app/bot"]
+    env_file: .env
+    environment:
+      APP_ENV: production
+      DATABASE_DSN: postgres://safar:${POSTGRES_PASSWORD}@postgres:5432/safar?sslmode=disable
+      TELEGRAM_WEB_APP_URL: https://${DOMAIN}
+      CONFIG_PATH: /app/config.yml
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        VITE_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+    image: safar/web:latest
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN .env da bo'lishi shart}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  postgres-data:
+  media:
+  caddy-data:
+  caddy-config:

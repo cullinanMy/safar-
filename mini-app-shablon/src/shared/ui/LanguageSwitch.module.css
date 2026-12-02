@@ -1,0 +1,103 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 10px 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.toggleOpen {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.chevron {
+  opacity: 0.7;
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  min-width: 168px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--color-section-bg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  animation: pop 0.12s ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionActive {
+  background: var(--color-secondary-bg);
+}
+
+.short {
+  min-width: 26px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-hint);
+}
+
+.optionActive .short {
+  color: var(--color-accent);
+}
+
+.label {
+  flex: 1;
+}
+
+.check {
+  color: var(--color-accent);
+}
+
+/* Yashil hero ustida: shaffof oq fon */
+.onDark .toggle {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}

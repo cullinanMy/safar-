@@ -1,0 +1,103 @@
+.lead {
+  margin: 0;
+  color: var(--color-hint);
+  font-size: 15px;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.personOn {
+  border-color: var(--color-accent);
+}
+
+.personBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.personName {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.personMeta {
+  font-size: 13px;
+  color: var(--color-hint);
+}
+
+.rateBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.rateTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-destructive);
+  font-size: 13px;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.doneEmoji {
+  font-size: 44px;
+}
+
+.doneText {
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+
+.tagsTitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

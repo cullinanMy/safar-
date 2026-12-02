@@ -1,0 +1,394 @@
+.tabs {
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--color-section-bg);
+}
+
+.tileValue {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.tileAccent .tileValue {
+  color: var(--color-accent);
+}
+
+.tileLabel {
+  font-size: 13px;
+  color: var(--color-hint);
+}
+
+.routeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-secondary-bg);
+  font-size: 15px;
+}
+
+.routeRow:last-child {
+  border-bottom: 0;
+}
+
+.routeName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  font-weight: 700;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--color-section-bg);
+}
+
+.rowHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.meta a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+}
+
+.badgeDanger {
+  background: rgb(255 92 92 / 0.15);
+  color: var(--color-destructive);
+}
+
+.badgeAccent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* tugmalar ko'p bo'lsa — sig'maganlari keyingi qatorga, hech qachon ekrandan chiqib ketmaydi */
+.actionsWrap {
+  flex-wrap: wrap;
+}
+
+.actionsWrap > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.listingBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.listingBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 6px;
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.listingBar > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.total {
+  font-size: 14px;
+  color: var(--color-hint);
+  padding: 0 4px;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-secondary-bg);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.3s;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+}
+
+.switchRow > span {
+  flex: 1;
+}
+
+.switch {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-accent);
+}
+
+.counter {
+  text-align: right;
+  font-size: 12px;
+  color: var(--color-hint);
+}
+
+.previewLabel {
+  font-size: 14px;
+  color: var(--color-hint);
+  padding: 4px 4px 0;
+}
+
+.reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 92 92 / 0.1);
+  color: var(--color-destructive);
+  font-size: 14px;
+}
+
+.fileBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--color-secondary-bg);
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--color-elevated);
+}
+
+.fileIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--color-elevated);
+}
+
+.fileInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.attach {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  overflow: hidden;
+  border: 1px dashed var(--color-hint);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.attach input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.stars {
+  color: var(--color-accent);
+  letter-spacing: 1px;
+}
+
+.comment {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bigValue {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.photoBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  border-radius: var(--radius);
+  background: var(--color-secondary-bg);
+  overflow: hidden;
+  color: var(--color-hint);
+  font-size: 13px;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.userAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dayNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dayArrow {
+  display: inline-flex;
+  padding: 11px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-section-bg);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.dayPick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-section-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* foydalanuvchi qatori sarlavhasi — sahifaga havola */
+.rowLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.rowChevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--color-hint);
+}

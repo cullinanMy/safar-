@@ -1,0 +1,135 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.roleActive {
+  border-color: var(--color-accent);
+  background: var(--color-section-bg);
+}
+
+.roleTitle {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.roleHint {
+  font-size: 13px;
+  color: var(--color-hint);
+  line-height: 1.3;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nameRow {
+  align-items: flex-start;
+}
+
+.nameRow .rowBody {
+  padding-top: 6px;
+}
+
+.row + .row {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-secondary-bg);
+}
+
+.rowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowLabel {
+  font-size: 13px;
+  color: var(--color-hint);
+}
+
+.rowValue {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.becomeDriver {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.becomeTitle {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--color-hint);
+  line-height: 1.35;
+}
+
+.error {
+  color: var(--color-destructive);
+  font-size: 14px;
+  text-align: center;
+}
+
+.saved {
+  color: var(--color-link);
+  font-size: 14px;
+  text-align: center;
+}
+
+.genderRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.genderLabel {
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.genderChips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.roleSection {
+  scroll-margin-top: 72px;
+}

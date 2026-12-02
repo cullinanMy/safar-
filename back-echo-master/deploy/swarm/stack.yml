@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  api:
+    image: ${IMAGE_REPOSITORY}:${IMAGE_TAG}
+    env_file:
+      - ${STACK_ENV_FILE}
+    environment:
+      HTTP_HOST: 0.0.0.0
+    networks:
+      - databasus_net
+      - npm_net
+    deploy:
+      replicas: ${REPLICAS:-1}
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: "${CPU_LIMIT:-0.50}"
+          memory: ${MEMORY_LIMIT:-256M}
+        reservations:
+          cpus: "${CPU_RESERVATION:-0.10}"
+          memory: ${MEMORY_RESERVATION:-128M}
+    stop_grace_period: 20s
+
+networks:
+  databasus_net:
+    external: true
+  npm_net:
+    external: true

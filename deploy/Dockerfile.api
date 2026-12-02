@@ -1,0 +1,21 @@
+# Safar backend: API va bot bitta image'da (ikkita xizmat, har xil buyruq).
+FROM golang:1.26.1 AS builder
+WORKDIR /src
+COPY back-echo-master/go.mod back-echo-master/go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY back-echo-master/ .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/bot ./cmd/bot && \
+    mkdir -p /out/media
+
+FROM gcr.io/distroless/static-debian12:nonroot
+WORKDIR /app
+# nonroot foydalanuvchi o'qiy olishi uchun ruxsatlar aniq beriladi (Mac'dan 600 bilan kelishi mumkin)
+COPY --from=builder --chmod=0555 /out/api /out/bot /app/
+COPY --chmod=0444 back-echo-master/config.yml.example /app/config.yml
+# Rasmlar papkasi (Docker volume shu yerga ulanadi) — nonroot (65532) yoza olishi kerak
+COPY --from=builder --chown=65532:65532 /out/media /data/media
+EXPOSE 8080
+ENTRYPOINT ["/app/api"]

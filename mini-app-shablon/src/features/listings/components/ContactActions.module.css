@@ -1,0 +1,39 @@
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.call {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 20px;
+  border-radius: 18px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.call:active {
+  opacity: 0.85;
+}
+
+.callLabel {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.phone {
+  display: block;
+  font-size: 15px;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.secondary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}

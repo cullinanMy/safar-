@@ -1,0 +1,31 @@
+# OS files
+.DS_Store
+
+# Local environment
+.env
+config.yml
+
+# IDE metadata
+.idea/
+.vscode/
+
+# Go caches and test artifacts
+.gocache/
+.gomodcache/
+.golangci-lint-cache/
+*.coverprofile
+*.prof
+*.test
+
+# Local temp and build outputs
+bin/
+coverage.out
+dist/
+tmp/
+.tmp/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+data/media/

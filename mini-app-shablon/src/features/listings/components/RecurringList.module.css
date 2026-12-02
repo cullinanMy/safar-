@@ -1,0 +1,82 @@
+.lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-hint);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--radius);
+  background: var(--color-secondary-bg);
+}
+
+.paused {
+  opacity: 0.6;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-weight: 600;
+}
+
+.route span {
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--color-hint);
+}
+
+.time {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-section-bg);
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon {
+  display: inline-flex;
+  padding: 9px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-section-bg);
+  color: var(--color-text);
+  cursor: pointer;
+}

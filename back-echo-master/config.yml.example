@@ -1,0 +1,74 @@
+app:
+  name: safar-api
+  environment: local
+  version: 0.1.0
+
+http:
+  host: 0.0.0.0
+  port: 8080
+  read_timeout_sec: 15
+  write_timeout_sec: 15
+  idle_timeout_sec: 30
+  cors_origins:
+    - http://localhost:3000
+    - http://localhost:5173
+  rate_limit:
+    global:
+      enabled: false
+      requests: 60
+      window_sec: 60
+    auth_login:
+      enabled: true
+      requests: 5
+      window_sec: 60
+    auth_refresh:
+      enabled: true
+      requests: 10
+      window_sec: 60
+
+database:
+  dsn: postgres://postgres:postgres@localhost:5434/safar?sslmode=disable
+  max_open_conns: 10
+  min_idle_conns: 2
+  max_conn_life_mins: 30
+
+auth:
+  issuer: ai-native-template
+  access_token_ttl_minutes: 15
+  refresh_token_ttl_hours: 720
+  signing_key: change-me-in-real-projects
+
+telegram:
+  # Set TELEGRAM_BOT_TOKEN in env (secret). Required unless dev_auth is on in local.
+  bot_token: ""
+  init_data_max_age_hours: 24
+  web_app_url: https://your-mini-app.example.com
+  # Local only: frontend may send "tma dev:<telegram_id>" without Telegram.
+  dev_auth: true
+  # Mos e'lon chiqqanda bot orqali xabar (bot_token va web_app_url kerak)
+  notifications: true
+  api_base_url: https://api.telegram.org
+
+observability:
+  log_level: info
+  tracing:
+    enabled: true
+    otlp_endpoint: ""
+    otlp_insecure: true
+    stdout: false
+
+integrations:
+  redis:
+    address: localhost:6379
+    username: ""
+    password: ""
+    db: 0
+  minio:
+    endpoint: localhost:9000
+    access_key_id: minioadmin
+    secret_access_key: minioadmin
+    use_ssl: false
+    bucket: app-assets
+  meilisearch:
+    host: http://localhost:7700
+    api_key: ""

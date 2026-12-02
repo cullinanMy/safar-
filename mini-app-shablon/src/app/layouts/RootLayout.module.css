@@ -1,0 +1,17 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--tg-viewport-stable-height, 100vh);
+}
+
+.main {
+  flex: 1;
+}
+
+.offline {
+  padding: 6px 16px;
+  background: var(--color-destructive);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}

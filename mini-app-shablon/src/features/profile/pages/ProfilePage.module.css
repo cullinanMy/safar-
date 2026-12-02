@@ -1,0 +1,111 @@
+.welcome {
+  padding: 8px 4px 4px;
+}
+
+.welcomeTitle {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.welcomeHint {
+  margin-top: 4px;
+  color: var(--color-hint);
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.settingLabel {
+  flex: 1;
+  font-size: 17px;
+}
+
+.settingChips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.themeChips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.adminLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+
+.adminText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.adminTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.adminHint {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 18px;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-secondary-bg);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 17px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.linkRow:last-child {
+  border-bottom: none;
+}
+
+.linkText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.linkHint {
+  font-size: 13px;
+  color: var(--color-hint);
+}

@@ -1,0 +1,75 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.locate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.locate:disabled {
+  opacity: 0.6;
+}
+
+.chosen {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--color-secondary-bg);
+}
+
+.chosenText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chosenTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-title);
+}
+
+.chosenHint {
+  font-size: 13px;
+  color: var(--color-hint);
+}
+
+.links {
+  display: flex;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mapWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

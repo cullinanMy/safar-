@@ -1,0 +1,51 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-bg);
+  font-size: 14px;
+}
+
+.compact {
+  gap: 6px;
+}
+
+.compact .item {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-hint);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.gridChip {
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 10px 12px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.gridChip svg {
+  flex-shrink: 0;
+}
+
+.chipLabel {
+  min-width: 0;
+}

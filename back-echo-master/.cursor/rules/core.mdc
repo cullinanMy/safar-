@@ -1,0 +1,11 @@
+---
+description: Core architecture rules for this template.
+globs:
+  - "**/*.go"
+alwaysApply: true
+---
+
+- Read `AGENTS.md` before implementing features.
+- Keep framework imports out of `internal/usecase`.
+- Add tests for every functionality change.
+- Use `examples/rbac` for permission-based features instead of inventing a new auth pattern.

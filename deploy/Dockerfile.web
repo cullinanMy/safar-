@@ -1,0 +1,14 @@
+# Mini App (static) + Caddy: HTTPS avtomatik (Let's Encrypt), /v1 -> api.
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY mini-app-shablon/package.json mini-app-shablon/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY mini-app-shablon/ .
+# Production: API shu domenning /v1 yo'lida; Telegram'siz mock yo'q
+ARG VITE_BOT_USERNAME=
+RUN printf 'VITE_API_URL=/v1\nVITE_MOCK_TELEGRAM=false\nVITE_BOT_USERNAME=%s\n' "$VITE_BOT_USERNAME" > .env.production && \
+    npx tsc -b && npx vite build
+
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv

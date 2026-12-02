@@ -1,0 +1,17 @@
+.git
+.beads
+.dolt
+.env
+.gocache
+.gomodcache
+.golangci-lint-cache
+.cursor
+.DS_Store
+bin
+config.yml
+coverage.out
+deploy
+docs
+dist
+tmp
+.tmp

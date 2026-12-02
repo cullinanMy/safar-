@@ -1,0 +1,38 @@
+# {$DOMAIN} — .env dagi DOMAIN. Sertifikat Let's Encrypt'dan o'zi olinadi va yangilanadi.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Backend
+	handle /v1/* {
+		reverse_proxy api:8080
+	}
+	handle /healthz {
+		reverse_proxy api:8080
+	}
+
+	# Mini App (SPA): yo'l topilmasa index.html
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+		# hashed asset'lar uzoq keshlanadi, index.html — hech qachon
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@html path /index.html /
+		header @html Cache-Control "no-cache"
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Telegram Mini App iframe/webview'da ochiladi — X-Frame-Options qo'ymaymiz
+		-Server
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+	}
+}

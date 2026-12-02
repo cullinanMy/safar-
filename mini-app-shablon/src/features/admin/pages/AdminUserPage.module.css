@@ -1,0 +1,158 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--color-section-bg);
+}
+
+.headBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-title);
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.facts a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.ext {
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.links {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.links a {
+  text-decoration: none;
+}
+
+.tileDanger .tileValue,
+.tileDanger > span:first-child {
+  color: var(--color-destructive);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--color-secondary-bg);
+}
+
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.itemLine {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.time {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-hint);
+  white-space: nowrap;
+}
+
+.stars {
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: var(--color-accent);
+}
+
+.starsLow {
+  color: var(--color-destructive);
+}
+
+.starsOff {
+  color: var(--color-hint);
+  opacity: 0.4;
+}
+
+.person {
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.personMeta {
+  font-size: 13px;
+  color: var(--color-hint);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tag {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: var(--color-section-bg);
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.tagBad {
+  color: var(--color-destructive);
+}
+
+.comment {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.reason {
+  font-weight: 600;
+}
+
+.listingLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
