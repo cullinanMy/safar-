@@ -47,7 +47,23 @@ Rate limit: foydalanuvchi (Telegram ID) bo'yicha 300 so'rov/daqiqa, IP bo'yicha 
 
 Monitoring: UptimeRobot (bepul) → HTTPS monitor `https://DOMEN/healthz`, 5 daqiqa, Telegram alert. Server yiqilsa 5 daqiqada xabar keladi.
 
-## Yangilash
+## GitHub'dan avtomatik deploy (CI/CD)
+`main` ga push → GitHub Actions: Go testlar + Mini App build → yashil bo'lsa serverga rsync + `update.sh` → `/healthz` tekshiruvi.
+Workflow: `.github/workflows/deploy.yml`. Bir marta sozlash:
+
+1. Mac'da faqat deploy uchun alohida kalit (parolsiz):
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C safar-deploy -f ~/.ssh/safar_deploy
+   ssh root@SERVER_IP "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys" < ~/.ssh/safar_deploy.pub
+   ```
+2. GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - `DEPLOY_HOST` = server IP
+   - `DEPLOY_KEY` = `cat ~/.ssh/safar_deploy` natijasi (butunlay, `-----BEGIN` dan `-----END` gacha)
+3. `git push` — Actions bo'limida jarayonni ko'rasiz (3–5 daqiqa). Qo'lda: Actions → Deploy → Run workflow.
+
+Kalit oqib chiqsa: serverda `authorized_keys` dan `safar-deploy` qatorini o'chirib, yangisini yarating. `deploy.sh` zaxira yo'l sifatida qoladi.
+
+## Yangilash (qo'lda)
 Mac'da: `./deploy/deploy.sh root@SERVER_IP` — kodni ko'chiradi, qayta yig'adi, yangi migratsiyalarni qo'llaydi, qayta ishga tushiradi (bir necha soniya uzilish).
 
 ## Kundalik

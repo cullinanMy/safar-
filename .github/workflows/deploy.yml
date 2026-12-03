@@ -1,0 +1,95 @@
+# GitHub'ga push → testlar → serverga deploy.
+# Kerak (repo → Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST  — server IP (109.123.246.177)
+#   DEPLOY_KEY   — faqat deploy uchun yaratilgan SSH maxfiy kaliti (deploy/README.md → "GitHub'dan avtomatik deploy")
+# Testlardan biri yiqilsa deploy bo'lmaydi. Qo'lda ishga tushirish: Actions → Deploy → Run workflow.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: back-echo-master
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache-dependency-path: back-echo-master/go.sum
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./... -count=1
+
+  frontend:
+    name: Mini App build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mini-app-shablon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mini-app-shablon/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+
+  deploy:
+    name: Deploy to server
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH kalit
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          test -n "$DEPLOY_KEY" || { echo "DEPLOY_KEY secret yo'q"; exit 1; }
+          test -n "$DEPLOY_HOST" || { echo "DEPLOY_HOST secret yo'q"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Fayllarni ko'chirish (deploy.sh bilan bir xil)
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          rsync -az --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            --exclude node_modules --exclude dist --exclude .git --exclude .github --exclude .dev-logs --exclude bin \
+            --exclude '.env' --exclude '.env.local' --exclude 'deploy/.env' --exclude 'deploy/backups' --exclude '.DS_Store' \
+            back-echo-master mini-app-shablon deploy .dockerignore "root@$DEPLOY_HOST:/opt/safar/"
+
+      - name: Qayta yig'ish va ishga tushirish
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: ssh -i ~/.ssh/deploy_key "root@$DEPLOY_HOST" 'bash /opt/safar/deploy/update.sh'
+
+      - name: Tekshiruv
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          DOMAIN=$(ssh -i ~/.ssh/deploy_key "root@$DEPLOY_HOST" "grep -E '^DOMAIN=' /opt/safar/deploy/.env | cut -d= -f2 | tr -d '\r'")
+          for i in $(seq 1 20); do
+            if curl -fsS -m 10 "https://$DOMAIN/healthz" >/dev/null; then echo "✓ https://$DOMAIN ishlayapti"; exit 0; fi
+            sleep 3
+          done
+          echo "✗ https://$DOMAIN/healthz javob bermadi"; exit 1
