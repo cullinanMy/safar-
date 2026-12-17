@@ -407,6 +407,11 @@ export const uz = {
     },
     user: {
       title: 'Foydalanuvçi',
+      messageBot: 'Bot orqali yoziş',
+      openTelegram: 'Telegram\'da oçiş',
+      messageTitle: '{{name}}ga xabar',
+      messagePlaceholder: 'Xabar matni…',
+      messageHint: 'Xabar Safar botidan «Safar adminidan xabar» deb boradi, sizning akkauntingiz körinmaydi. Odam botga javob yozsa — «Xabarlar» bölimida körasiz. Botni hec oçmagan yoki bloklagan odamga yetib bormaydi.',
       since: 'Röyxatdan ötgan: {{date}}',
       invitedBy: 'Taklif qilgan',
       publicPage: 'Oçiq sahifasi',

@@ -402,6 +402,11 @@ export const en: TranslationSchema = {
     },
     user: {
       title: 'User',
+      messageBot: 'Message via bot',
+      openTelegram: 'Open in Telegram',
+      messageTitle: 'Message to {{name}}',
+      messagePlaceholder: 'Message text…',
+      messageHint: 'The message comes from the Safar bot as “Message from Safar admin”; your account stays hidden. Their reply shows up in Messages. It cannot reach someone who never opened the bot or blocked it.',
       since: 'Joined: {{date}}',
       invitedBy: 'Invited by',
       publicPage: 'Public page',

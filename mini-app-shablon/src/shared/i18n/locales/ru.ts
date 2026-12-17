@@ -402,6 +402,11 @@ export const ru: TranslationSchema = {
     },
     user: {
       title: 'Пользователь',
+      messageBot: 'Написать через бота',
+      openTelegram: 'Открыть в Telegram',
+      messageTitle: 'Сообщение: {{name}}',
+      messagePlaceholder: 'Текст сообщения…',
+      messageHint: 'Сообщение придёт от бота Safar как «Сообщение от администратора Safar», ваш аккаунт не виден. Ответ человека появится в разделе «Сообщения». Не дойдёт, если человек ни разу не открывал бота или заблокировал его.',
       since: 'Зарегистрирован: {{date}}',
       invitedBy: 'Пригласил',
       publicPage: 'Открытая страница',

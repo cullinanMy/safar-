@@ -1,0 +1,17 @@
+/* oyna foni kartalar bilan bir xil — odamning xabari ajralib tursin */
+.in {
+  background: var(--color-secondary-bg);
+}
+
+.chat {
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-hint);
+}

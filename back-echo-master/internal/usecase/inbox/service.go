@@ -91,5 +91,6 @@ func (s *Service) Reply(ctx context.Context, admin entity.Profile, telegramID in
 	return m, nil
 }
 
-// AnswerText is what the user sees in the bot (same wording as a Telegram reply from an admin).
-func AnswerText(text string) string { return "💬 Safar admini javobi:\n\n" + text }
+// AnswerText is what the user sees in the bot. Neutral wording: the admin may answer the user's
+// question or start the conversation himself from the user's admin page.
+func AnswerText(text string) string { return "💬 Safar adminidan xabar:\n\n" + text }

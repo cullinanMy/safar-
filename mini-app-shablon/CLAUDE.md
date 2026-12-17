@@ -35,6 +35,7 @@ Shaharlararo safarlar: haydovchi bo'sh joy e'lon qiladi (`offer`), yo'lovchi so'
 - **Baho belgilari**: `listings/model/ratingTags.ts` (backend bilan bir xil), `RateUserSheet` — erkin matn yo'q.
 - **Litsenziya**: tasdiqlash = hujjatlar + taksi litsenziyasi (bitta «Tasdiqlaş»); `licensed` maydoni backend'da `verified` bilan birga yoqiladi, UI'da alohida belgi ko'rsatilmaydi.
 - **Admin foydalanuvchi sahifasi** `/admin/users/:id` (`AdminUserPage`, `GET /admin/users/{id}`): profil, 12 ta sanoq, kim qanday baho bergan (yulduz + belgilar), unga qarshi shikoyatlar, e'lonlari; `BlockControls` (bloklash/rasm o'chirish) ro'yxatda ham, sahifada ham.
+- **Admin → foydalanuvchiga yozish**: `AdminUserPage`da «Bot orqali yoziş» (`MessageUserSheet`: suhbat + `POST /admin/inbox/{tg}/reply`, «Xabarlar»ga tushadi) va «Telegram'da oçiş» (`t.me/<username>` yoki `t.me/+<telefon>`).
 - **Admin «Xabarlar»** (`InboxTab`): botga yozganlar ro'yxati (30 s polling) → suhbat → javob (`POST /admin/inbox/{id}/reply`, bot yetkazadi).
 - **Baho/shikoyat**: `RateUserSheet` ("Topdim → Safar orqali" dan keyin), `ReportSheet` e'lon sahifasida; `ContactActions` bosilganda `POST /listings/{id}/contact`.
 

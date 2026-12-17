@@ -1,14 +1,17 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { BadgeCheck, Car, ExternalLink, ListChecks, ShieldAlert, Star, UserRound } from 'lucide-react'
+import { BadgeCheck, Car, ExternalLink, ListChecks, MessageCircle, Send, ShieldAlert, Star, UserRound } from 'lucide-react'
 import { useMeQuery } from '@/features/profile'
 import { carName, toAdminUser, toListing, toUser } from '@/shared/config'
-import { useErrorMessage } from '@/shared/hooks'
+import { useErrorMessage, useHaptic } from '@/shared/hooks'
+import { openTelegramLink } from '@/shared/lib/telegram'
 import { Avatar, Button, EmptyState, ErrorState, Page, PageLoader, Section } from '@/shared/ui'
 import { cn, formatDate, formatNumber, formatPhone, phoneHref } from '@/shared/utils'
 import { useAdminUser } from '../api/admin'
 import type { AdminUserRating, PersonRef } from '../model/types'
 import { BlockControls } from '../components/BlockControls'
+import { MessageUserSheet } from '../components/MessageUserSheet'
 import s from '../components/admin.module.css'
 import x from './AdminUserPage.module.css'
 
@@ -49,8 +52,10 @@ export default function AdminUserPage() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
   const errorText = useErrorMessage()
+  const haptic = useHaptic()
   const me = useMeQuery()
   const q = useAdminUser(id)
+  const [writing, setWriting] = useState(false)
 
   if (me.isPending) return <PageLoader />
   if (me.isError) return <ErrorState message={errorText(me.error)} onRetry={me.refetch} />
@@ -66,6 +71,9 @@ export default function AdminUserPage() {
 
   const { user: u, stats: st, inviter, ratings, listings, reports } = q.data
   const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || `ID ${u.telegram_id}`
+  // username bo'lsa — t.me/<username>; bo'lmasa raqam bo'yicha t.me/+998... (odamning maxfiylik sozlamasi ruxsat bersa ochiladi)
+  const phoneDigits = u.phone.replace(/\D/g, '')
+  const telegramChat = u.username ? `https://t.me/${u.username}` : phoneDigits ? `https://t.me/+${phoneDigits}` : ''
   const car = [carName(u.car_brand), u.car_model].filter(Boolean).join(' · ')
   const tagRole = u.role === 'passenger' ? 'passenger' : 'driver'
   const tagText = (tag: string) => t(`ratingTags.${tagRole}.${tag}` as 'ratingTags.driver.on_time', { defaultValue: tag })
@@ -122,6 +130,30 @@ export default function AdminUserPage() {
               {u.blocked_at && <span className={x.personMeta}> · {when(u.blocked_at)}</span>}
             </div>
           )}
+          {/* Aloqa: bot nomidan (har doim) yoki o'z akkauntingizdan Telegram'da (username yoki raqam bo'lsa) */}
+          <div className={x.contact}>
+            <Button
+              block
+              onClick={() => {
+                haptic.impact('light')
+                setWriting(true)
+              }}
+            >
+              <MessageCircle size={18} /> {t('admin.user.messageBot')}
+            </Button>
+            {telegramChat && (
+              <Button
+                variant="secondary"
+                block
+                onClick={() => {
+                  haptic.impact('light')
+                  openTelegramLink(telegramChat)
+                }}
+              >
+                <Send size={18} /> {t('admin.user.openTelegram')}
+              </Button>
+            )}
+          </div>
           <div className={x.links}>
             <Link to={toUser(u.id)}>
               <Button variant="secondary">{t('admin.user.publicPage')}</Button>
@@ -236,6 +268,7 @@ export default function AdminUserPage() {
           )}
         </Section>
       </div>
+      <MessageUserSheet open={writing} onClose={() => setWriting(false)} telegramId={u.telegram_id} name={name} />
     </Page>
   )
 }

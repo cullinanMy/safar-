@@ -325,3 +325,17 @@ CREATE TABLE "support_messages" (
 );
 CREATE INDEX "support_messages_chat_idx" ON "support_messages" ("telegram_id", "created_at");
 CREATE INDEX "support_messages_unread_idx" ON "support_messages" ("created_at") WHERE direction = 'in' AND read_at IS NULL;
+
+-- Indekslar (202612030001) + avval migratsiyalarda bo'lib schema.sql'ga tushmaganlari
+CREATE INDEX verifications_status_idx ON verifications (status, submitted_at DESC);
+CREATE INDEX subscriptions_route_idx ON subscriptions (kind, from_region, to_region);
+CREATE INDEX notifications_unread_idx ON notifications (profile_id) WHERE read_at IS NULL;
+CREATE INDEX photos_profile_idx ON photos (profile_id, kind, created_at);
+CREATE INDEX IF NOT EXISTS "notifications_profile_created_idx" ON "notifications" ("profile_id", "created_at" DESC);
+CREATE INDEX IF NOT EXISTS "listings_active_departs_idx" ON "listings" ("kind", "departs_at") WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS "listings_active_to_region_idx" ON "listings" ("kind", "to_region", "departs_at") WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS "reports_target_idx" ON "reports" ("target_id", "created_at" DESC);
+CREATE INDEX IF NOT EXISTS "reports_reporter_idx" ON "reports" ("reporter_id", "created_at" DESC);
+CREATE INDEX IF NOT EXISTS "ratings_to_created_idx" ON "ratings" ("to_profile_id", "created_at" DESC);
+CREATE INDEX IF NOT EXISTS "profiles_created_idx" ON "profiles" ("created_at" DESC);
+CREATE INDEX IF NOT EXISTS "driver_availability_until_idx" ON "driver_availability" ("until");

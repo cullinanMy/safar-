@@ -84,6 +84,14 @@ else
       psql_safar < "$BACK/db/migrations/$3"
     fi
   }
+  apply_if_missing_index() { # $1 = indeks nomi, $2 = migratsiya fayli
+    local n
+    n=$(psql_safar -tAc "select count(*) from pg_indexes where indexname='$1'" | tr -d '[:space:]')
+    if [ "$n" = "0" ]; then
+      say "Yangi migratsiya: $2"
+      psql_safar < "$BACK/db/migrations/$2"
+    fi
+  }
   apply_if_missing listings amenities 202611040002_add_car_brand_amenities.sql
   apply_if_missing listings from_district 202611050001_add_listing_districts.sql
   apply_if_missing profiles blocked_at 202611050002_admin_block_settings.sql
@@ -105,6 +113,7 @@ else
   apply_if_missing subscriptions from_district 202611160001_subscription_districts.sql
   apply_if_missing support_messages id 202611180001_support_messages.sql
   apply_if_missing profiles licensed 202611220001_licensed.sql
+  apply_if_missing_index listings_active_departs_idx 202612030001_indexes.sql
   # Qo'llab-quvvatlash kartasi (bor bo'lsa tegmaydi — admin paneldagi o'zgarishlar saqlanadi)
   psql_safar < "$BACK/db/migrations/202611050003_seed_support_card.sql"
 fi
