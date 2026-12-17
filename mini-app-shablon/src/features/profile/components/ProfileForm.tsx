@@ -55,10 +55,11 @@ export function ProfileForm({ profile, variant, submitLabel, onSaved, middle, av
   const pickRole = (value: Role) => {
     setRole(value)
     if (variant !== 'edit' || value === profile.role || update.isPending) return
-    if (value === 'passenger') {
-      // yo'lovchiga o'tish uchun boshqa ma'lumot kerak emas — darhol saqlaymiz
+    // Yo'lovchiga — doim darhol; haydovchiga — mashina avval kiritilgan bo'lsa ham darhol (qayta so'ramaymiz).
+    // Mashina ma'lumotlari rol almashganda saqlanib qoladi.
+    if (value === 'passenger' || brand) {
       update.mutate(
-        { role: 'passenger', gender, phone, car_brand: '', car_model: '', amenities: [] },
+        { role: value, gender, phone, car_brand: brand, car_model: model, amenities },
         {
           onSuccess: (next) => {
             haptic.success()
@@ -83,9 +84,10 @@ export function ProfileForm({ profile, variant, submitLabel, onSaved, middle, av
         role: role as Role,
         gender,
         phone,
-        car_brand: isDriver ? brand : '',
-        car_model: isDriver ? model : '',
-        amenities: isDriver ? amenities : [],
+        // yo'lovchi rejimida ham saqlanadi (faqat ko'rinmaydi)
+        car_brand: brand,
+        car_model: model,
+        amenities,
       },
       {
         onSuccess: (next) => {
@@ -129,7 +131,7 @@ export function ProfileForm({ profile, variant, submitLabel, onSaved, middle, av
               </button>
             ))}
           </div>
-          {variant === 'edit' && role !== profile.role && role === 'driver' && <p className={s.hint}>{t('profile.roleFillCar')}</p>}
+          {variant === 'edit' && role !== profile.role && role === 'driver' && !brand && <p className={s.hint}>{t('profile.roleFillCar')}</p>}
         </Section>
       )}
 

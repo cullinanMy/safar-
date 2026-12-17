@@ -23,7 +23,7 @@ export default function PublicProfilePage() {
   const tagLabel = (tag: string) => t(`ratingTags.${role}.${tag}` as 'ratingTags.driver.on_time', { defaultValue: tag })
   const praise = p.tags.filter((x) => !x.complaint)
   const complaints = p.tags.filter((x) => x.complaint)
-  const car = [carName(p.car_brand), p.car_model].filter(Boolean).join(' ')
+  const car = isDriver ? [carName(p.car_brand), p.car_model].filter(Boolean).join(' ') : ''
 
   return (
     <Page title={isDriver ? t('publicProfile.driver') : t('publicProfile.passenger')}>

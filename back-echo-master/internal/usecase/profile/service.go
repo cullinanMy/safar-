@@ -97,10 +97,8 @@ func (s *Service) Update(ctx context.Context, profileID uuid.UUID, input UpdateI
 		return entity.Profile{}, ErrNameLong
 	}
 	carBrand := input.CarBrand
-	// Car details describe a driver's vehicle; passengers pick amenities per request instead.
-	if input.Role != entity.RoleDriver {
-		carModel, carBrand, amenities = "", "", []string{}
-	}
+	// Car details are kept when the user switches to passenger: switching back to driver must not ask for
+	// them again. Everything that shows a car (listings, public page) shows it for drivers only.
 
 	before, err := s.profiles.GetByID(ctx, profileID)
 	if err != nil {

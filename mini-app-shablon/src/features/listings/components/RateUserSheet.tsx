@@ -103,7 +103,9 @@ export function RateUserSheet({ listing, open, onClose }: Props) {
                 <IconCircle icon={p.role === 'driver' ? Car : UserRound} size={40} accent={who?.profile_id === p.profile_id} />
                 <span className={s.personBody}>
                   <span className={s.personName}>{p.first_name}</span>
-                  <span className={s.personMeta}>{carLabel(p) || t(p.role === 'driver' ? 'listings.driver' : 'listings.passenger')}</span>
+                  <span className={s.personMeta}>
+                    {(p.role === 'driver' && carLabel(p)) || t(p.role === 'driver' ? 'listings.driver' : 'listings.passenger')}
+                  </span>
                 </span>
               </button>
             ))}

@@ -106,8 +106,8 @@ func TestUpdateNormalizesPhoneAndDropsCarForPassenger(t *testing.T) {
 	if repoStub.updated.Phone != "+998901234567" {
 		t.Fatalf("unexpected phone %q", repoStub.updated.Phone)
 	}
-	if repoStub.updated.CarModel != "" {
-		t.Fatal("passenger must not keep a car model")
+	if repoStub.updated.CarModel != "Cobalt" {
+		t.Fatal("car model must survive a switch to passenger")
 	}
 }
 
@@ -163,14 +163,15 @@ func TestUpdateDriverKeepsBrandAndNormalizedAmenities(t *testing.T) {
 	}
 }
 
-func TestUpdatePassengerDropsCarDetails(t *testing.T) {
+// Haydovchi → yo'lovchi → haydovchi: mashina ma'lumotlari qayta so'ralmasin.
+func TestUpdatePassengerKeepsCarDetails(t *testing.T) {
 	repoStub := newProfileRepoStub()
 	svc := NewService(repoStub, nil)
 	_, _ = svc.Update(context.Background(), uuid.New(), UpdateInput{
 		Role: entity.RolePassenger, Phone: "901234567", CarBrand: "kia", Amenities: []string{"charger"},
 	})
-	if repoStub.updated.CarBrand != "" || len(repoStub.updated.Amenities) != 0 {
-		t.Fatalf("passenger must not keep car details: %+v", repoStub.updated)
+	if repoStub.updated.CarBrand != "kia" || len(repoStub.updated.Amenities) != 1 {
+		t.Fatalf("passenger must keep car details for a later switch back: %+v", repoStub.updated)
 	}
 }
 
