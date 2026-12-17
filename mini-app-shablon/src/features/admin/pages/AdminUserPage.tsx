@@ -5,7 +5,7 @@ import { BadgeCheck, Car, ExternalLink, ListChecks, MessageCircle, Send, ShieldA
 import { useMeQuery } from '@/features/profile'
 import { carName, toAdminUser, toListing, toUser } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
-import { openTelegramLink } from '@/shared/lib/telegram'
+import { openTelegramLink, openTelegramUserById } from '@/shared/lib/telegram'
 import { Avatar, Button, EmptyState, ErrorState, Page, PageLoader, Section } from '@/shared/ui'
 import { cn, formatDate, formatNumber, formatPhone, phoneHref } from '@/shared/utils'
 import { useAdminUser } from '../api/admin'
@@ -71,7 +71,7 @@ export default function AdminUserPage() {
 
   const { user: u, stats: st, inviter, ratings, listings, reports } = q.data
   const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || `ID ${u.telegram_id}`
-  // username bo'lsa — t.me/<username>; bo'lmasa raqam bo'yicha t.me/+998... (odamning maxfiylik sozlamasi ruxsat bersa ochiladi)
+  // username bo'lsa — t.me/<username>; bo'lmasa raqam bo'yicha t.me/+998...; ikkalasi ham bo'lmasa — tg://user?id= (ID bo'yicha)
   const phoneDigits = u.phone.replace(/\D/g, '')
   const telegramChat = u.username ? `https://t.me/${u.username}` : phoneDigits ? `https://t.me/+${phoneDigits}` : ''
   const car = [carName(u.car_brand), u.car_model].filter(Boolean).join(' · ')
@@ -141,13 +141,14 @@ export default function AdminUserPage() {
             >
               <MessageCircle size={18} /> {t('admin.user.messageBot')}
             </Button>
-            {telegramChat && (
+            {u.telegram_id > 0 && (
               <Button
                 variant="secondary"
                 block
                 onClick={() => {
                   haptic.impact('light')
-                  openTelegramLink(telegramChat)
+                  if (telegramChat) openTelegramLink(telegramChat)
+                  else openTelegramUserById(u.telegram_id)
                 }}
               >
                 <Send size={18} /> {t('admin.user.openTelegram')}
