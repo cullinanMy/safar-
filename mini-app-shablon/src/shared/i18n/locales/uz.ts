@@ -409,6 +409,7 @@ export const uz = {
       title: 'Foydalanuvçi',
       messageBot: 'Bot orqali yoziş',
       openTelegram: 'Telegram\'da oçiş',
+      mentionSent: 'Botga havola yuborildi. Botdagi ismni bosing — profili oçiladi, u yerdan «Xabar yoziş» mumkin.',
       messageTitle: '{{name}}ga xabar',
       messagePlaceholder: 'Xabar matni…',
       messageHint: 'Xabar Safar botidan «Safar adminidan xabar» deb boradi, sizning akkauntingiz körinmaydi. Odam botga javob yozsa — «Xabarlar» bölimida körasiz. Botni hec oçmagan yoki bloklagan odamga yetib bormaydi.',

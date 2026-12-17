@@ -75,17 +75,6 @@ export function openTelegramProfile(username: string) {
   openTelegramLink(`https://t.me/${username}`)
 }
 
-/**
- * Telegram'da odamni ID bo'yicha ochish (username ham, telefon ham bo'lmaganda): `tg://user?id=`.
- * `openTelegramLink` faqat t.me ni qabul qiladi, shuning uchun tizim havolasi sifatida ochamiz
- * (iOS Telegram — faqat yangi oyna orqali). Ochilishi odamning maxfiylik sozlamasiga bog'liq.
- */
-export function openTelegramUserById(id: number) {
-  const url = `tg://user?id=${id}`
-  if (isApple()) window.open(url, '_blank')
-  else window.location.href = url
-}
-
 /** Istalgan t.me havolasi (bot deep link va h.k.). */
 export function openTelegramLink(url: string) {
   if (tg?.initData) tg.openTelegramLink(url)

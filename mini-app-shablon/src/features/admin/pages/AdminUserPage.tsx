@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { BadgeCheck, Car, ExternalLink, ListChecks, MessageCircle, Send, ShieldAlert, Star, UserRound } from 'lucide-react'
 import { useMeQuery } from '@/features/profile'
-import { carName, toAdminUser, toListing, toUser } from '@/shared/config'
+import { carName, env, toAdminUser, toListing, toUser } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
-import { openTelegramLink, openTelegramUserById } from '@/shared/lib/telegram'
+import { openTelegramLink, showAlert } from '@/shared/lib/telegram'
 import { Avatar, Button, EmptyState, ErrorState, Page, PageLoader, Section } from '@/shared/ui'
 import { cn, formatDate, formatNumber, formatPhone, phoneHref } from '@/shared/utils'
-import { useAdminUser } from '../api/admin'
+import { useAdminUser, useInboxMention } from '../api/admin'
 import type { AdminUserRating, PersonRef } from '../model/types'
 import { BlockControls } from '../components/BlockControls'
 import { MessageUserSheet } from '../components/MessageUserSheet'
@@ -56,6 +56,7 @@ export default function AdminUserPage() {
   const me = useMeQuery()
   const q = useAdminUser(id)
   const [writing, setWriting] = useState(false)
+  const mention = useInboxMention()
 
   if (me.isPending) return <PageLoader />
   if (me.isError) return <ErrorState message={errorText(me.error)} onRetry={me.refetch} />
@@ -72,8 +73,26 @@ export default function AdminUserPage() {
   const { user: u, stats: st, inviter, ratings, listings, reports } = q.data
   const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || `ID ${u.telegram_id}`
   // username bo'lsa — t.me/<username>; bo'lmasa raqam bo'yicha t.me/+998...; ikkalasi ham bo'lmasa — tg://user?id= (ID bo'yicha)
-  const phoneDigits = u.phone.replace(/\D/g, '')
-  const telegramChat = u.username ? `https://t.me/${u.username}` : phoneDigits ? `https://t.me/+${phoneDigits}` : ''
+  // username bo'lsa — to'g'ridan-to'g'ri t.me/<username>. Bo'lmasa telefon/ID havolalari ko'pincha ochilmaydi
+  // (Telegram maxfiyligi), shuning uchun bot sizga shu odamning ismini havola qilib yuboradi — u ochiladi.
+  const openTelegram = () => {
+    if (u.username) {
+      openTelegramLink(`https://t.me/${u.username}`)
+      return
+    }
+    mention.mutate(
+      { telegramId: u.telegram_id, name },
+      {
+        onSuccess: () => {
+          haptic.success()
+          void showAlert(t('admin.user.mentionSent')).then(() => {
+            if (env.BOT_USERNAME) openTelegramLink(`https://t.me/${env.BOT_USERNAME}`)
+          })
+        },
+        onError: (e) => void showAlert(errorText(e)),
+      },
+    )
+  }
   const car = [carName(u.car_brand), u.car_model].filter(Boolean).join(' · ')
   const tagRole = u.role === 'passenger' ? 'passenger' : 'driver'
   const tagText = (tag: string) => t(`ratingTags.${tagRole}.${tag}` as 'ratingTags.driver.on_time', { defaultValue: tag })
@@ -145,10 +164,10 @@ export default function AdminUserPage() {
               <Button
                 variant="secondary"
                 block
+                loading={mention.isPending}
                 onClick={() => {
                   haptic.impact('light')
-                  if (telegramChat) openTelegramLink(telegramChat)
-                  else openTelegramUserById(u.telegram_id)
+                  openTelegram()
                 }}
               >
                 <Send size={18} /> {t('admin.user.openTelegram')}

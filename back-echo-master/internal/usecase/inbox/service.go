@@ -6,6 +6,8 @@ package inbox
 import (
 	"context"
 	"errors"
+	"fmt"
+	"html"
 	"strings"
 	"time"
 
@@ -28,9 +30,10 @@ var (
 	ErrNotDelivered = errors.New("inbox: not delivered")
 )
 
-// Sender sends a plain text bot message.
+// Sender sends bot messages: plain text, or HTML (for a link that opens a user's profile).
 type Sender interface {
 	SendText(ctx context.Context, chatID int64, text string) error
+	SendHTML(ctx context.Context, chatID int64, text string) error
 }
 
 type Service struct {
@@ -94,3 +97,26 @@ func (s *Service) Reply(ctx context.Context, admin entity.Profile, telegramID in
 // AnswerText is what the user sees in the bot. Neutral wording: the admin may answer the user's
 // question or start the conversation himself from the user's admin page.
 func AnswerText(text string) string { return "💬 Safar adminidan xabar:\n\n" + text }
+
+// MentionToAdmin sends the admin a bot message with the user's name as a tg://user?id= link.
+// Telegram opens a profile by ID only for users the admin's app already "knows"; a mention inside a bot
+// message carries the user with it, so it opens for anyone who used the bot — then "Send message" works
+// even when the person has no username and hides their phone number.
+func (s *Service) MentionToAdmin(ctx context.Context, admin entity.Profile, telegramID int64, name string) error {
+	if s.sender == nil {
+		return ErrNoBot
+	}
+	name = strings.TrimSpace(name)
+	if name == "" {
+		name = fmt.Sprintf("ID %d", telegramID)
+	}
+	if r := []rune(name); len(r) > 64 {
+		name = string(r[:64])
+	}
+	text := fmt.Sprintf("👤 <a href=\"tg://user?id=%d\">%s</a>\n\nIsmni bosing — profili oçiladi, u yerdan «Xabar yoziş» mumkin.", telegramID, html.EscapeString(name))
+	if err := s.sender.SendHTML(ctx, admin.TelegramID, text); err != nil {
+		s.logger.Warn().Err(err).Int64("admin", admin.TelegramID).Msg("inbox: mention")
+		return ErrNotDelivered
+	}
+	return nil
+}

@@ -335,6 +335,10 @@ func (t textSender) SendText(ctx context.Context, chatID int64, text string) err
 	return t.Client.SendMessage(ctx, telegram.SendMessage{ChatID: chatID, Text: text})
 }
 
+func (t textSender) SendHTML(ctx context.Context, chatID int64, text string) error {
+	return t.Client.SendMessage(ctx, telegram.SendMessage{ChatID: chatID, Text: text, ParseMode: "HTML"})
+}
+
 // adminBot adapts the Telegram client to the admin usecase's Messenger (media broadcasts).
 type adminBot struct{ *telegram.Client }
 

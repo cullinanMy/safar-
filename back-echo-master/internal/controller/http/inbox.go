@@ -121,4 +121,32 @@ func registerAdminInbox(api huma.API, svc *inbox.Service) {
 		}
 		return &ReplyOutput{Body: toSupportMessage(m)}, nil
 	})
+
+	// Username ham, ochiq telefon ham yo'q odamni Telegram'da ochish: bot adminga ismini tg://user?id= havola
+	// qilib yuboradi — u odam botni ishlatgan, shuning uchun Telegram profilni ochadi.
+	type MentionInput struct {
+		TelegramID int64 `path:"telegram_id" minimum:"1"`
+		Body       struct {
+			Name string `json:"name" maxLength:"128"`
+		}
+	}
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "admin-inbox-mention", Method: stdhttp.MethodPost, Path: "/admin/inbox/{telegram_id}/mention",
+		Summary: "Bot sends the admin a link that opens this user's Telegram profile", Tags: []string{"admin"}, DefaultStatus: stdhttp.StatusNoContent,
+	}), func(ctx context.Context, in *MentionInput) (*struct{}, error) {
+		admin, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		err = svc.MentionToAdmin(ctx, admin, in.TelegramID, in.Body.Name)
+		switch {
+		case errors.Is(err, inbox.ErrNoBot):
+			return nil, huma.Error400BadRequest(codeNoBot)
+		case errors.Is(err, inbox.ErrNotDelivered):
+			return nil, huma.Error400BadRequest(codeNotDelivered)
+		case err != nil:
+			return nil, huma.Error500InternalServerError("failed to send")
+		}
+		return nil, nil
+	})
 }

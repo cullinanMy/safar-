@@ -404,6 +404,7 @@ export const en: TranslationSchema = {
       title: 'User',
       messageBot: 'Message via bot',
       openTelegram: 'Open in Telegram',
+      mentionSent: 'A link was sent to the bot. Tap the name there — the profile opens and you can “Send message”.',
       messageTitle: 'Message to {{name}}',
       messagePlaceholder: 'Message text…',
       messageHint: 'The message comes from the Safar bot as “Message from Safar admin”; your account stays hidden. Their reply shows up in Messages. It cannot reach someone who never opened the bot or blocked it.',

@@ -36,6 +36,9 @@ export const adminApi = {
   inboxThread: async (telegramId: number, signal?: AbortSignal) => (await api.get<{ items: InboxMessage[] }>(`/admin/inbox/${telegramId}`, { signal })).data,
   inboxReply: async ({ telegramId, text }: { telegramId: number; text: string }) =>
     (await api.post<InboxMessage>(`/admin/inbox/${telegramId}/reply`, { text })).data,
+  inboxMention: async ({ telegramId, name }: { telegramId: number; name: string }) => {
+    await api.post(`/admin/inbox/${telegramId}/mention`, { name })
+  },
   shares: async (signal?: AbortSignal) => (await api.get<AdminShares>('/admin/shares', { signal })).data,
   noShows: async (signal?: AbortSignal) => (await api.get<{ items: AdminNoShow[] }>('/admin/no-shows', { signal })).data.items,
   inviters: async (signal?: AbortSignal) => (await api.get<{ items: AdminInviter[] }>('/admin/referrals', { params: { limit: 10 }, signal })).data.items,
@@ -165,6 +168,9 @@ export const useInboxThread = (telegramId: number | null) =>
     staleTime: 0,
     refetchInterval: 15_000,
   })
+/** Bot adminga odamning ismini tg://user?id= havola qilib yuboradi (username yo'q odamni Telegram'da ochish uchun) */
+export const useInboxMention = () => useMutation({ mutationFn: adminApi.inboxMention })
+
 export function useInboxReply() {
   const qc = useQueryClient()
   return useMutation({
