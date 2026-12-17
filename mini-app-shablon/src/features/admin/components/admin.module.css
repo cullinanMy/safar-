@@ -333,6 +333,24 @@
   font-size: 13px;
 }
 
+.photoBox {
+  position: relative;
+  padding: 0;
+  border: none;
+  cursor: zoom-in;
+}
+
+.photoZoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  padding: 5px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
 .photo {
   display: block;
   width: 100%;

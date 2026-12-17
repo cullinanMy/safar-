@@ -1,0 +1,108 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  isolation: isolate;
+  color: #fff;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+}
+
+.counter {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.icon {
+  display: inline-flex;
+  padding: 10px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  cursor: pointer;
+}
+
+.stage,
+.stageZoomed {
+  flex: 1;
+  min-height: 0;
+  touch-action: pan-x pan-y;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.stage .img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* kattalashganda barmoq bilan har tomonga suriladi */
+.stageZoomed {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stageZoomed .img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.error {
+  opacity: 0.7;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  padding: 10px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  cursor: pointer;
+}
+
+.nav:disabled {
+  opacity: 0.25;
+}
+
+.prev {
+  left: 8px;
+}
+
+.next {
+  right: 8px;
+}
+
+.hint {
+  margin: 0;
+  padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.6;
+}

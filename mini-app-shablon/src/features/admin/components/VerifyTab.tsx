@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck, Maximize2 } from 'lucide-react'
 import { carName } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { showAlert } from '@/shared/lib/telegram'
@@ -8,6 +8,7 @@ import { Button, Chip, ChipRow, EmptyState, ErrorState, Section, Sheet, Spinner,
 import { cn, formatDate, formatPhone, phoneHref } from '@/shared/utils'
 import { useAdminStats, useAdminVerifications, useReviewVerification, useVerificationPhoto } from '../api/admin'
 import type { AdminVerification } from '../model/types'
+import { PhotoViewer } from './PhotoViewer'
 import s from './admin.module.css'
 
 type Status = 'pending' | 'approved' | 'rejected'
@@ -71,6 +72,7 @@ function VerificationRow({ item: v }: { item: AdminVerification }) {
   const review = useReviewVerification()
   const [open, setOpen] = useState(false)
   const [rejecting, setRejecting] = useState(false)
+  const [viewing, setViewing] = useState<number | null>(null)
   const [reason, setReason] = useState('')
   const name = [v.first_name, v.last_name].filter(Boolean).join(' ') || `ID ${v.telegram_id}`
   const car = [carName(v.car_brand), v.car_model].filter(Boolean).join(' · ')
@@ -128,9 +130,12 @@ function VerificationRow({ item: v }: { item: AdminVerification }) {
       {open && v.status === 'pending' && (
         <div className={s.photos}>
           {Array.from({ length: v.photos }, (_, n) => (
-            <Photo key={n} id={v.id} n={n} />
+            <Photo key={n} id={v.id} n={n} onOpen={() => setViewing(n)} />
           ))}
         </div>
+      )}
+      {viewing !== null && v.status === 'pending' && (
+        <PhotoViewer id={v.id} count={v.photos} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       )}
       <Sheet
         open={rejecting}
@@ -164,7 +169,7 @@ function VerificationRow({ item: v }: { item: AdminVerification }) {
   )
 }
 
-function Photo({ id, n }: { id: string; n: number }) {
+function Photo({ id, n, onOpen }: { id: string; n: number; onOpen: () => void }) {
   const { t } = useTranslation()
   const photo = useVerificationPhoto(id, n, true)
   if (photo.isPending)
@@ -175,8 +180,12 @@ function Photo({ id, n }: { id: string; n: number }) {
     )
   if (photo.isError) return <div className={s.photoBox}>{t('common.error')}</div>
   return (
-    <a href={photo.data} target="_blank" rel="noopener noreferrer" className={s.photoBox}>
+    // bosilsa to'liq ekranda (Telegram ichida blob: havola yangi oynada ochilmaydi)
+    <button type="button" className={s.photoBox} onClick={onOpen} aria-label={t('admin.verify.openPhoto', { n: n + 1 })}>
       <img src={photo.data} alt={`${n + 1}`} className={s.photo} />
-    </a>
+      <span className={s.photoZoom}>
+        <Maximize2 size={14} />
+      </span>
+    </button>
   )
 }
