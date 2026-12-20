@@ -180,6 +180,12 @@ export default function ListingDetailPage() {
         </div>
         <ChevronRight size={20} className={s.personChevron} />
       </Card>
+      {me.data?.is_admin && (
+        // Faqat adminga: shu eʼlonni kim oçib kördi va kim boğlandi
+        <Button block variant="secondary" onClick={() => navigate(toAdminListingAudience(listing.id))}>
+          <Eye size={18} /> {t('admin.audience.open')}
+        </Button>
+      )}
 
       {pickup && (
         <Section icon={MapPin} title={t('pickup.title')}>
@@ -230,12 +236,6 @@ export default function ListingDetailPage() {
         </Section>
       )}
 
-      {me.data?.is_admin && (
-        // Faqat adminga: shu eʼlonni kim oçib kördi va kim boğlandi
-        <Button block variant="secondary" onClick={() => navigate(toAdminListingAudience(listing.id))}>
-          <Eye size={18} /> {t('admin.audience.open')}
-        </Button>
-      )}
       {listing.is_mine ? (
         <>
           <p className={s.mineNote}>{t('listings.mine')}</p>
