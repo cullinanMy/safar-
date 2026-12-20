@@ -1,5 +1,5 @@
 import { api } from '@/shared/api'
-import type { CloseReason, Counterpart, CreateListingDto, Listing, ListingPage, ListingSearchParams, ReportReason } from '../model/types'
+import type { CloseReason, Counterpart, CreateListingDto, Listing, ListingAudience, ListingPage, ListingSearchParams, ReportReason } from '../model/types'
 
 export const PAGE_SIZE = 20
 
@@ -33,6 +33,8 @@ export const listingsApi = {
     await api.post(`/listings/${id}/contact`)
   },
   counterparts: async (id: string) => (await api.get<{ items: Counterpart[] }>(`/listings/${id}/counterparts`)).data.items,
+  /** Faqat egasiga: özining eʼlonini kim kördi / kim boğlandi */
+  audience: async (id: string, signal?: AbortSignal) => (await api.get<ListingAudience>(`/listings/${id}/audience`, { signal })).data,
   /** Eʼlon oçildi — admin «Kim kördi» uçun (egasi va adminlar backendda hisobga olinmaydi) */
   view: async (id: string) => {
     await api.post(`/listings/${id}/view`)

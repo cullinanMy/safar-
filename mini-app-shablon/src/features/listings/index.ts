@@ -4,6 +4,7 @@ export { listingsKeys, listingsQueries, useListingSearch } from './api/listings.
 export { RouteFields } from './components/RouteFields'
 export { DateField } from './components/DateField'
 export { ListingCard } from './components/ListingCard'
+export { AudienceView } from './components/AudienceView'
 export { useListingSearchStore } from './model/listings.store'
 export { districtLabel, districtName, districtsOf } from './model/districts'
-export type { CloseReason, Listing, ListingKind, RegionCode } from './model/types'
+export type { AudiencePerson, CloseReason, Listing, ListingAudience, ListingKind, RegionCode } from './model/types'

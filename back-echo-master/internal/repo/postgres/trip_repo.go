@@ -160,6 +160,44 @@ func (r *TripRepository) RatingTags(ctx context.Context, profileID uuid.UUID) ([
 	return out, nil
 }
 
+// Audience: for the listing's owner (the service checks ownership).
+func (r *TripRepository) Audience(ctx context.Context, listingID uuid.UUID) (entity.ListingAudience, error) {
+	return loadAudience(ctx, r.queries, listingID)
+}
+
+// loadAudience: who opened the listing and who tapped call/write (admin panel and the owner share it).
+func loadAudience(ctx context.Context, q *sqlc.Queries, listingID uuid.UUID) (entity.ListingAudience, error) {
+	totals, err := q.AdminListingAudienceTotals(ctx, listingID)
+	if err != nil {
+		return entity.ListingAudience{}, err
+	}
+	viewers, err := q.AdminListingViewers(ctx, listingID)
+	if err != nil {
+		return entity.ListingAudience{}, err
+	}
+	contacts, err := q.AdminListingContacts(ctx, listingID)
+	if err != nil {
+		return entity.ListingAudience{}, err
+	}
+	out := entity.ListingAudience{
+		ViewersTotal: totals.Viewers, Opens: totals.Opens, ContactsTotal: totals.Contacts,
+		Viewers: make([]entity.AudienceEntry, 0, len(viewers)), Contacts: make([]entity.AudienceEntry, 0, len(contacts)),
+	}
+	for _, v := range viewers {
+		out.Viewers = append(out.Viewers, entity.AudienceEntry{
+			ProfileID: v.ProfileID, FirstName: v.FirstName, LastName: v.LastName, Username: v.Username,
+			TelegramID: v.TelegramID, At: v.At.Time, Count: int(v.Views),
+		})
+	}
+	for _, c := range contacts {
+		out.Contacts = append(out.Contacts, entity.AudienceEntry{
+			ProfileID: c.ProfileID, FirstName: c.FirstName, LastName: c.LastName, Username: c.Username,
+			TelegramID: c.TelegramID, At: c.At.Time, Count: 1,
+		})
+	}
+	return out, nil
+}
+
 func (r *TripRepository) RecordView(ctx context.Context, listingID, viewerID uuid.UUID) error {
 	return r.queries.UpsertListingView(ctx, sqlc.UpsertListingViewParams{ListingID: listingID, ViewerID: viewerID})
 }

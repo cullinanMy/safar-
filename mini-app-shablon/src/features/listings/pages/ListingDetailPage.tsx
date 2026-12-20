@@ -22,7 +22,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useMeQuery } from '@/features/profile'
-import { carName, paths, toAdminListingAudience, toUser } from '@/shared/config'
+import { carName, paths, toAdminListingAudience, toListingAudience, toUser } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { openExternal } from '@/shared/lib/telegram'
 import { AmenityList, Avatar, Banner, Button, Card, Chip, ChipRow, ErrorState, Page, PageLoader, Section } from '@/shared/ui'
@@ -180,9 +180,9 @@ export default function ListingDetailPage() {
         </div>
         <ChevronRight size={20} className={s.personChevron} />
       </Card>
-      {me.data?.is_admin && (
-        // Faqat adminga: shu eʼlonni kim oçib kördi va kim boğlandi
-        <Button block variant="secondary" onClick={() => navigate(toAdminListingAudience(listing.id))}>
+      {(listing.is_mine || me.data?.is_admin) && (
+        // Egasiga — faqat özining eʼlonida; adminga — hammasida. Boşqa haydovçilarga körinmaydi.
+        <Button block variant="secondary" onClick={() => navigate(listing.is_mine ? toListingAudience(listing.id) : toAdminListingAudience(listing.id))}>
           <Eye size={18} /> {t('admin.audience.open')}
         </Button>
       )}

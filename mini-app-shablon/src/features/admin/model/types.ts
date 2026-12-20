@@ -1,4 +1,6 @@
-import type { CloseReason, Listing } from '@/features/listings'
+import type { AudiencePerson, CloseReason, Listing, ListingAudience } from '@/features/listings'
+
+export type { AudiencePerson, ListingAudience }
 import type { Profile } from '@/features/profile'
 
 export interface AdminStats {
@@ -269,26 +271,4 @@ export interface AdminUserDetail {
   ratings: AdminUserRating[]
   listings: AdminUserListing[]
   reports: AdminUserReport[]
-}
-
-/** Eʼlonni oçgan yoki qoʻngʻiroq/yoziş tugmasini bosgan odam */
-export interface AudiencePerson {
-  profile_id: string
-  first_name: string
-  last_name: string
-  username: string
-  telegram_id: number
-  /** Oxirgi körgan vaqti / tugmani bosgan vaqti */
-  at: string
-  /** Necha marta oçgan (bogʻlanganlarda doim 1) */
-  count: number
-}
-
-export interface ListingAudience {
-  viewers: AudiencePerson[]
-  contacts: AudiencePerson[]
-  viewers_total: number
-  /** Jami oçilişlar (bir odam bir necha marta oçişi mumkin) */
-  opens: number
-  contacts_total: number
 }

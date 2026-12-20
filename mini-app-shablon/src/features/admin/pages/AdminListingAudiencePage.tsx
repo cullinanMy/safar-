@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useMeQuery } from '@/features/profile'
 import { useErrorMessage } from '@/shared/hooks'
 import { EmptyState, ErrorState, Page, PageLoader } from '@/shared/ui'
-import { ListingAudienceView } from '../components/ListingAudienceSheet'
+import { AdminListingAudience } from '../components/ListingAudienceSheet'
 
 /** Admin eʼlon içidan «Kim kördi» ni bosganda: kim oçib kördi va kim boğlandi. */
 export default function AdminListingAudiencePage() {
@@ -23,7 +23,7 @@ export default function AdminListingAudiencePage() {
   }
   return (
     <Page title={t('admin.audience.title')}>
-      <ListingAudienceView listingId={id} />
+      <AdminListingAudience listingId={id} />
     </Page>
   )
 }

@@ -302,6 +302,15 @@ func TestTripAndReportEndpoints(t *testing.T) {
 		t.Fatalf("audience: %+v", aud)
 	}
 	expectStatus(t, c.do(http.MethodGet, "/v1/admin/listings/"+offer.ID+"/audience", passenger, nil), http.StatusForbidden)
+	// egasi özining eʼlonini köradi, boşqa odam — yöq
+	var own audienceDTO
+	rr = c.do(http.MethodGet, "/v1/listings/"+offer.ID+"/audience", driver, nil)
+	expectStatus(t, rr, http.StatusOK)
+	decodeJSON(t, rr, &own)
+	if own.ViewersTotal != 1 || own.ContactsTotal != 1 || len(own.Viewers) != 1 {
+		t.Fatalf("owner audience: %+v", own)
+	}
+	expectStatus(t, c.do(http.MethodGet, "/v1/listings/"+offer.ID+"/audience", passenger, nil), http.StatusForbidden)
 	// haydovchini baholadi (uning e'loni bo'yicha)
 	var rated struct {
 		Rating      float64 `json:"rating"`

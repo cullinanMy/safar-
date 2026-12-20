@@ -94,6 +94,36 @@ func registerTrips(api huma.API, svc *trip.Service, isAdmin func(int64) bool) {
 		return out, nil
 	})
 
+	type OwnerAudienceOutput struct{ Body audienceDTO }
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "listing-audience", Method: stdhttp.MethodGet, Path: "/listings/{id}/audience",
+		Summary: "Owner only: who opened my listing and who tapped call/write", Tags: tags,
+	}), func(ctx context.Context, in *IDInput) (*OwnerAudienceOutput, error) {
+		p, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		id, err := uuid.Parse(in.ID)
+		if err != nil {
+			return nil, huma.Error404NotFound(codeNotFound)
+		}
+		a, err := svc.Audience(ctx, p, id)
+		switch {
+		case errors.Is(err, trip.ErrNotFound):
+			return nil, huma.Error404NotFound(codeNotFound)
+		case errors.Is(err, trip.ErrForbidden):
+			return nil, huma.Error403Forbidden(codeForbidden)
+		case err != nil:
+			return nil, huma.Error500InternalServerError("failed to load audience")
+		}
+		out := &OwnerAudienceOutput{}
+		out.Body = audienceDTO{
+			ViewersTotal: a.ViewersTotal, Opens: a.Opens, ContactsTotal: a.ContactsTotal,
+			Viewers: toAudienceDTO(a.Viewers), Contacts: toAudienceDTO(a.Contacts),
+		}
+		return out, nil
+	})
+
 	type ShareOutput struct {
 		Body struct {
 			OK bool `json:"ok"`

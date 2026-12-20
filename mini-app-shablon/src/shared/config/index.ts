@@ -1,5 +1,5 @@
 export { env } from './env'
-export { paths, toAdminListingAudience, toAdminUser, toListing, toUser } from './paths'
+export { paths, toAdminListingAudience, toAdminUser, toListing, toListingAudience, toUser } from './paths'
 export { REGIONS, AMENITIES, CAR_MAKES, carName, carMakeOf } from './catalog'
 export type { RegionCode, AmenityCode, CarMakeCode, CarCode } from './catalog'
 export { DISTRICTS } from './districts'

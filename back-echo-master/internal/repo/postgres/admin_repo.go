@@ -111,35 +111,7 @@ func (r *AdminRepository) ListListings(ctx context.Context, f repo.AdminListingF
 }
 
 func (r *AdminRepository) ListingAudience(ctx context.Context, listingID uuid.UUID) (entity.ListingAudience, error) {
-	totals, err := r.queries.AdminListingAudienceTotals(ctx, listingID)
-	if err != nil {
-		return entity.ListingAudience{}, err
-	}
-	viewers, err := r.queries.AdminListingViewers(ctx, listingID)
-	if err != nil {
-		return entity.ListingAudience{}, err
-	}
-	contacts, err := r.queries.AdminListingContacts(ctx, listingID)
-	if err != nil {
-		return entity.ListingAudience{}, err
-	}
-	out := entity.ListingAudience{
-		ViewersTotal: totals.Viewers, Opens: totals.Opens, ContactsTotal: totals.Contacts,
-		Viewers: make([]entity.AudienceEntry, 0, len(viewers)), Contacts: make([]entity.AudienceEntry, 0, len(contacts)),
-	}
-	for _, v := range viewers {
-		out.Viewers = append(out.Viewers, entity.AudienceEntry{
-			ProfileID: v.ProfileID, FirstName: v.FirstName, LastName: v.LastName, Username: v.Username,
-			TelegramID: v.TelegramID, At: v.At.Time, Count: int(v.Views),
-		})
-	}
-	for _, c := range contacts {
-		out.Contacts = append(out.Contacts, entity.AudienceEntry{
-			ProfileID: c.ProfileID, FirstName: c.FirstName, LastName: c.LastName, Username: c.Username,
-			TelegramID: c.TelegramID, At: c.At.Time, Count: 1,
-		})
-	}
-	return out, nil
+	return loadAudience(ctx, r.queries, listingID)
 }
 
 func (r *AdminRepository) CloseListing(ctx context.Context, id uuid.UUID) (bool, error) {

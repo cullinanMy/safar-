@@ -208,6 +208,10 @@ type share struct {
 	at               time.Time
 }
 
+func (r *TripRepository) Audience(_ context.Context, listingID uuid.UUID) (entity.ListingAudience, error) {
+	return r.s.audience(listingID), nil
+}
+
 func (r *TripRepository) RecordView(_ context.Context, listingID, viewerID uuid.UUID) error {
 	r.s.mu.Lock()
 	defer r.s.mu.Unlock()

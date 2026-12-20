@@ -142,6 +142,8 @@ type TripRepository interface {
 	RecordShare(ctx context.Context, listingID, profileID uuid.UUID) error
 	// RecordView: viewer opened the listing (one row per viewer, counter + last time).
 	RecordView(ctx context.Context, listingID, viewerID uuid.UUID) error
+	// Audience: who opened the listing and who tapped call/write (shown to its owner).
+	Audience(ctx context.Context, listingID uuid.UUID) (entity.ListingAudience, error)
 	Counterparts(ctx context.Context, listingID, ownerID uuid.UUID, from, to time.Time) ([]entity.Counterpart, error)
 	Rate(ctx context.Context, r entity.Rating) (entity.Rating, error)
 	ProfileRating(ctx context.Context, profileID uuid.UUID) (avg float64, total int64, err error)
