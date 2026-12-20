@@ -7,6 +7,10 @@ export const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/AdminPage')).default }),
   },
   {
+    path: paths.adminListingAudience,
+    lazy: async () => ({ Component: (await import('./pages/AdminListingAudiencePage')).default }),
+  },
+  {
     path: paths.adminUser,
     lazy: async () => ({ Component: (await import('./pages/AdminUserPage')).default }),
   },

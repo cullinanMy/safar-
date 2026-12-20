@@ -22,8 +22,18 @@ interface Props {
   onClose: () => void
 }
 
-/** Admin: eʼlonni kim oçib kördi va kim qoʻngʻiroq/yoziş tugmasini bosdi. Ismni bossa — foydalanuvçi sahifasi. */
+/** Admin: eʼlonni kim oçib kördi va kim qoʻngʻiroq/yoziş tugmasini bosdi (admin panel ro'yxatidan). */
 export function ListingAudienceSheet({ listingId, onClose }: Props) {
+  const { t } = useTranslation()
+  return (
+    <Sheet open={listingId !== null} onClose={onClose} title={t('admin.audience.title')}>
+      {listingId && <ListingAudienceView listingId={listingId} onLeave={onClose} />}
+    </Sheet>
+  )
+}
+
+/** Körganlar / bogʻlanganlar ro'yxati — sheet va eʼlon içidan oçiladigan sahifa uçun bitta. Ismni bossa — foydalanuvçi sahifasi. */
+export function ListingAudienceView({ listingId, onLeave }: { listingId: string; onLeave?: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const errorText = useErrorMessage()
@@ -33,12 +43,12 @@ export function ListingAudienceSheet({ listingId, onClose }: Props) {
   const items = data ? data[tab] : []
 
   const open = (p: AudiencePerson) => {
-    onClose()
+    onLeave?.()
     navigate(toAdminUser(p.profile_id))
   }
 
   return (
-    <Sheet open={listingId !== null} onClose={onClose} title={t('admin.audience.title')}>
+    <>
       {audience.isPending ? (
         <Spinner size={22} />
       ) : audience.isError ? (
@@ -80,6 +90,6 @@ export function ListingAudienceSheet({ listingId, onClose }: Props) {
           </>
         )
       )}
-    </Sheet>
+    </>
   )
 }

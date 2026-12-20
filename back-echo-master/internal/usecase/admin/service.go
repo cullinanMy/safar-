@@ -264,11 +264,28 @@ func (s *Service) Feedback(ctx context.Context, rating, page, limit int) ([]enti
 }
 
 // Listings: admin list; `day` (YYYY-MM-DD, Tashkent) limits to trips departing that day — past days included.
+// validListingStatus: "" | active | closed | closed:<close reason> (natija böyiça filtr).
+func validListingStatus(status string) bool {
+	switch status {
+	case "", string(entity.ListingActive), string(entity.ListingClosed):
+		return true
+	}
+	reason, ok := strings.CutPrefix(status, string(entity.ListingClosed)+":")
+	if !ok {
+		return false
+	}
+	switch entity.CloseReason(reason) {
+	case entity.CloseFoundSafar, entity.CloseFoundOther, entity.CloseCancelled, entity.CloseAdmin, entity.CloseExpired:
+		return true
+	}
+	return false
+}
+
 func (s *Service) Listings(ctx context.Context, kind, status, search, day string, page, limit int) ([]entity.AdminListing, int64, error) {
 	if kind != "" && !entity.ListingKind(kind).Valid() {
 		return nil, 0, fmt.Errorf("admin: unknown kind %q", kind)
 	}
-	if status != "" && status != string(entity.ListingActive) && status != string(entity.ListingClosed) {
+	if !validListingStatus(status) {
 		return nil, 0, fmt.Errorf("admin: unknown status %q", status)
 	}
 	page, limit = clampPage(page, limit)

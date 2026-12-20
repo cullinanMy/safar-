@@ -7,6 +7,7 @@ import {
   Car,
   CheckCircle2,
   ChevronRight,
+  Eye,
   Flag,
   RotateCcw,
   MapPin,
@@ -20,7 +21,8 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
-import { carName, paths, toUser } from '@/shared/config'
+import { useMeQuery } from '@/features/profile'
+import { carName, paths, toAdminListingAudience, toUser } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { openExternal } from '@/shared/lib/telegram'
 import { AmenityList, Avatar, Banner, Button, Card, Chip, ChipRow, ErrorState, Page, PageLoader, Section } from '@/shared/ui'
@@ -48,6 +50,7 @@ export default function ListingDetailPage() {
   const [showMap, setShowMap] = useState(false)
   const [report, setReport] = useState(false)
   const navigate = useNavigate()
+  const me = useMeQuery()
   const location = useLocation()
   const { share } = useShareListing()
   // Yangi e'lon joylangandan keyin: "Guruhlarga ulashing" taklifi
@@ -227,6 +230,12 @@ export default function ListingDetailPage() {
         </Section>
       )}
 
+      {me.data?.is_admin && (
+        // Faqat adminga: shu eʼlonni kim oçib kördi va kim boğlandi
+        <Button block variant="secondary" onClick={() => navigate(toAdminListingAudience(listing.id))}>
+          <Eye size={18} /> {t('admin.audience.open')}
+        </Button>
+      )}
       {listing.is_mine ? (
         <>
           <p className={s.mineNote}>{t('listings.mine')}</p>

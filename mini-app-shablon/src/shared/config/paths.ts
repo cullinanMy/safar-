@@ -10,6 +10,7 @@ export const paths = {
   onboarding: '/onboarding',
   admin: '/admin',
   adminUser: '/admin/users/:id',
+  adminListingAudience: '/admin/listings/:id/audience',
   help: '/help',
   notifications: '/notifications',
   user: '/u/:id',
@@ -20,3 +21,4 @@ export const paths = {
 export const toListing = (id: string) => `/listings/${id}`
 export const toUser = (id: string) => `/u/${id}`
 export const toAdminUser = (id: string) => `/admin/users/${id}`
+export const toAdminListingAudience = (id: string) => `/admin/listings/${id}/audience`
