@@ -250,7 +250,7 @@ func registerAdmin(api huma.API, svc *admin.Service, supportSvc *support.Service
 
 	type ListingsInput struct {
 		Kind   string `query:"kind" enum:",offer,request"`
-		Status string `query:"status" enum:",active,closed"`
+		Status string `query:"status" enum:",active,closed,closed:found_safar,closed:found_other,closed:cancelled,closed:expired,closed:admin" doc:"closed:<reason> — yopilish sababi böyiça"`
 		Search string `query:"search" maxLength:"64"`
 		Day    string `query:"day" pattern:"^\\d{4}-\\d{2}-\\d{2}$" doc:"Trips departing on this day (Tashkent), past days included"`
 		Page   int    `query:"page" minimum:"1" default:"1"`

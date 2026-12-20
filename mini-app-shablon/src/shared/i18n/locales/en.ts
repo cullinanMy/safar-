@@ -347,6 +347,13 @@ export const en: TranslationSchema = {
       close: 'Close',
       confirmClose: 'Close this listing? It will disappear from search.',
       ownerBlocked: 'Owner blocked',
+      reasonsTitle: 'Outcome',
+      reason_found_safar: '✅ Via Safar',
+      reason_found_other: '👍 Elsewhere',
+      reason_cancelled: '❌ Didn’t happen',
+      reason_expired: '⏰ No answer',
+      reason_admin: '🛡 Admin',
+      reasonsHint: '“No answer” — the owner didn’t answer “Did the trip happen?”, so the listing closed by itself.',
     },
     broadcast: {
       attach: 'Attach a photo, video or file',
@@ -525,6 +532,7 @@ export const en: TranslationSchema = {
     reason_found_other: 'Found elsewhere',
     reason_cancelled: 'Cancelled',
     reason_admin: 'Closed by an admin',
+    reason_expired: '⏰ No answer — closed after departure',
   },
   verify: {
     hintApp: 'Upload photos of your documents here — after an admin check your listings get a ✅ badge. Passengers trust verified drivers more.',

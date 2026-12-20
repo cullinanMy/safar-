@@ -37,6 +37,11 @@ func RequireTelegram(validator *security.InitDataValidator, devAuth bool, profil
 			return
 		}
 
+		// Bot xabarlari ilovada tanlangan tilda kelsin (Telegram sozlamasidagi tilda emas).
+		if lang := appLanguage(ctx.Header("Accept-Language")); lang != "" {
+			identity.LanguageCode = lang
+		}
+
 		current, err := profiles.Authenticate(ctx.Context(), identity)
 		if err != nil {
 			ctx.SetStatus(500)
@@ -47,6 +52,22 @@ func RequireTelegram(validator *security.InitDataValidator, devAuth bool, profil
 
 		next(huma.WithValue(ctx, currentProfileKey, current))
 	}
+}
+
+// appLanguage: the Mini App sends its chosen language as Accept-Language ("uz", "uz-Cyrl", "ru", "en").
+// Anything else (a browser default like "ru-RU,ru;q=0.9") is ignored and Telegram's language stays.
+func appLanguage(header string) string {
+	switch strings.TrimSpace(header) {
+	case "uz":
+		return "uz"
+	case "uz-Cyrl":
+		return "uz-Cyrl"
+	case "ru":
+		return "ru"
+	case "en":
+		return "en"
+	}
+	return ""
 }
 
 func identityFromInitData(validator *security.InitDataValidator, devAuth bool, initData string) (entity.TelegramIdentity, error) {

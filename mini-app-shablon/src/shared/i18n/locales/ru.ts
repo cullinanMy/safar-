@@ -347,6 +347,13 @@ export const ru: TranslationSchema = {
       close: 'Закрыть',
       confirmClose: 'Закрыть это объявление? Оно исчезнет из поиска.',
       ownerBlocked: 'Владелец заблокирован',
+      reasonsTitle: 'Итог',
+      reason_found_safar: '✅ Через Safar',
+      reason_found_other: '👍 В другом месте',
+      reason_cancelled: '❌ Не состоялась',
+      reason_expired: '⏰ Без ответа',
+      reason_admin: '🛡 Админ',
+      reasonsHint: '«Без ответа» — владелец не ответил на вопрос «Поездка состоялась?», объявление закрылось по сроку.',
     },
     broadcast: {
       attach: 'Добавить фото, видео или файл',
@@ -525,6 +532,7 @@ export const ru: TranslationSchema = {
     reason_found_other: 'Нашли в другом месте',
     reason_cancelled: 'Отменено',
     reason_admin: 'Закрыто администратором',
+    reason_expired: '⏰ Не ответил — закрыто по сроку',
   },
   verify: {
     hintApp: 'Загрузите фото документов сюда — после проверки на ваших объявлениях появится ✅. Пассажиры больше доверяют проверенным.',

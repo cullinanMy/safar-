@@ -352,6 +352,13 @@ export const uz = {
       close: 'Yopiş',
       confirmClose: 'Bu eʼlon yopilsinmi? U qidiruvdan olib taşlanadi.',
       ownerBlocked: 'Egasi bloklangan',
+      reasonsTitle: 'Natija',
+      reason_found_safar: '✅ Safar orqali',
+      reason_found_other: '👍 Boşqa joydan',
+      reason_cancelled: '❌ Bölmadi',
+      reason_expired: '⏰ Javobsiz',
+      reason_admin: '🛡 Admin',
+      reasonsHint: '«Javobsiz» — egasi «Safar böldimi?» savoliga javob bermagan, eʼlon vaqti ötib özi yopilgan.',
     },
     broadcast: {
       attach: 'Rasm, video yoki fayl qöşiş',
@@ -530,6 +537,7 @@ export const uz = {
     reason_found_other: 'Boşqa joydan topilgan',
     reason_cancelled: 'Bekor qilingan',
     reason_admin: 'Admin tomonidan yopilgan',
+    reason_expired: '⏰ Javob bermadi — vaqti ötib yopildi',
   },
   verify: {
     hintApp: 'Hujjatlar rasmini şu yerga yuklang — admin tekşirgaç eʼlonlaringizda ✅ belgi çiqadi. Yölovçilar tasdiqlanganlarga köproq işonadi.',

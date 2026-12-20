@@ -83,6 +83,15 @@ func TestAskDueOnlyOnceAndWithinWindow(t *testing.T) {
 	}
 }
 
+func TestAskDueSkipsLongDeparted(t *testing.T) {
+	w := setup(t)
+	ctx := context.Background()
+	_, _ = w.store.Listings().Create(ctx, repo.CreateListingParams{ID: uuid.New(), OwnerID: w.driver.ID, Kind: entity.ListingOffer, FromRegion: "a", ToRegion: "b", DepartsAt: now.Add(-AskWindow - time.Hour), Seats: 1})
+	if n, err := w.svc.AskDue(ctx); err != nil || n != 2 {
+		t.Fatalf("only the two recent listings must be asked, asked=%d err=%v", n, err)
+	}
+}
+
 func TestExpireClosesOldListings(t *testing.T) {
 	w := setup(t)
 	ctx := context.Background()

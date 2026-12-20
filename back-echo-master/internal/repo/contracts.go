@@ -235,7 +235,7 @@ type AdminUserFilter struct {
 
 type AdminListingFilter struct {
 	Kind   string // "" | offer | request
-	Status string // "" | active | closed
+	Status string // "" | active | closed | closed:<reason> (found_safar, found_other, cancelled, expired, admin)
 	Search string // phone, owner name or username
 	// DayFrom/DayTo: only listings departing in [DayFrom, DayTo); zero = any day.
 	DayFrom, DayTo time.Time

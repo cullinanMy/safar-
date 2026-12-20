@@ -1,4 +1,4 @@
-import type { Listing } from '@/features/listings'
+import type { CloseReason, Listing } from '@/features/listings'
 import type { Profile } from '@/features/profile'
 
 export interface AdminStats {
@@ -68,7 +68,8 @@ export interface UserFilter {
 
 export interface ListingFilter {
   kind: '' | 'offer' | 'request'
-  status: '' | 'active' | 'closed'
+  /** closed:<sabab> — yopilish sababi böyiça (found_safar, found_other, cancelled, expired, admin) */
+  status: '' | 'active' | 'closed' | `closed:${CloseReason}`
   search: string
   /** YYYY-MM-DD (Toshkent): shu kuni jo'naydigan e'lonlar, o'tgan kunlar ham */
   day?: string

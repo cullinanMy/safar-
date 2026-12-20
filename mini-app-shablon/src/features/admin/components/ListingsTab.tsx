@@ -7,6 +7,7 @@ import { showAlert, showConfirm } from '@/shared/lib/telegram'
 import { Button, Chip, ChipRow, EmptyState, ErrorState, Input, Spinner } from '@/shared/ui'
 import { cn } from '@/shared/utils'
 import { useAdminListings, useCloseListing } from '../api/admin'
+import type { CloseReason } from '@/features/listings'
 import type { AdminListing, ListingFilter } from '../model/types'
 import s from './admin.module.css'
 
@@ -37,7 +38,10 @@ export function AdminListingRow({ listing }: { listing: AdminListing }) {
             {t('admin.listings.close')}
           </Button>
         ) : (
-          <span className={s.badge}>{t('admin.listings.closed')}</span>
+          // Yopilgan: nima bilan tugagani (Safar orqali topdi / boşqa joydan / bölmadi / javobsiz / admin)
+          <span className={cn(s.badge, listing.close_reason === 'found_safar' && s.badgeAccent)}>
+            {listing.close_reason ? t(`admin.listings.reason_${listing.close_reason}`) : t('admin.listings.closed')}
+          </span>
         )}
       </div>
     </div>
@@ -48,10 +52,11 @@ export function ListingsTab() {
   const { t } = useTranslation()
   const errorText = useErrorMessage()
   const [kind, setKind] = useState<ListingFilter['kind']>('')
-  const [status, setStatus] = useState<ListingFilter['status']>('active')
+  const [status, setStatus] = useState<'' | 'active' | 'closed'>('active')
+  const [reason, setReason] = useState<CloseReason | ''>('')
   const [search, setSearch] = useState('')
   const debounced = useDebounce(search.trim().replace(/^@/, ''), 400)
-  const listings = useAdminListings({ kind, status, search: debounced })
+  const listings = useAdminListings({ kind, status: status === 'closed' && reason ? `closed:${reason}` : status, search: debounced })
   const items = listings.data?.pages.flatMap((p) => p.items) ?? []
   const total = listings.data?.pages[0]?.total ?? 0
 
@@ -60,7 +65,8 @@ export function ListingsTab() {
     { value: 'offer', label: t('admin.listings.offers') },
     { value: 'request', label: t('admin.listings.requests') },
   ]
-  const statuses: { value: ListingFilter['status']; label: string }[] = [
+  const reasons: CloseReason[] = ['found_safar', 'found_other', 'cancelled', 'expired', 'admin']
+  const statuses: { value: '' | 'active' | 'closed'; label: string }[] = [
     { value: 'active', label: t('admin.listings.active') },
     { value: 'closed', label: t('admin.listings.closed') },
   ]
@@ -68,13 +74,7 @@ export function ListingsTab() {
   return (
     <div className={s.stack}>
       <div style={{ position: 'relative' }}>
-        <Input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('admin.listings.search')}
-          style={{ paddingLeft: 42 }}
-        />
+        <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('admin.listings.search')} style={{ paddingLeft: 42 }} />
         <Search size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', opacity: 0.5 }} />
       </div>
       <ChipRow>
@@ -85,11 +85,34 @@ export function ListingsTab() {
         ))}
         {statuses.map((st) => (
           // Faol/Yopilgan: qayta bosilsa filtr olib tashlanadi
-          <Chip key={`s${st.value}`} active={status === st.value} onClick={() => setStatus(status === st.value ? '' : st.value)}>
+          <Chip
+            key={`s${st.value}`}
+            active={status === st.value}
+            onClick={() => {
+              setStatus(status === st.value ? '' : st.value)
+              setReason('')
+            }}
+          >
             {st.label}
           </Chip>
         ))}
       </ChipRow>
+      {status === 'closed' && (
+        <>
+          <span className={s.total}>{t('admin.listings.reasonsTitle')}</span>
+          <ChipRow wrap>
+            <Chip active={reason === ''} onClick={() => setReason('')}>
+              {t('admin.all')}
+            </Chip>
+            {reasons.map((r) => (
+              <Chip key={r} active={reason === r} onClick={() => setReason(reason === r ? '' : r)}>
+                {t(`admin.listings.reason_${r}`)}
+              </Chip>
+            ))}
+          </ChipRow>
+          {reason === 'expired' && <p className={s.reasonHint}>{t('admin.listings.reasonsHint')}</p>}
+        </>
+      )}
       {listings.isPending ? (
         <Spinner size={24} />
       ) : listings.isError ? (

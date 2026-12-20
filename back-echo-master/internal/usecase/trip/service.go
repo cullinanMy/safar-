@@ -25,8 +25,9 @@ import (
 const (
 	// AskAfter: how long after departure the owner is asked.
 	AskAfter = 90 * time.Minute
-	// AskWindow: listings older than this are not asked any more (just expired).
-	AskWindow = 3 * 24 * time.Hour
+	// AskWindow: listings older than this are not asked any more (just expired). Kept short: a
+	// "did the trip happen?" a day later only confuses (e.g. the owner switched role and came back).
+	AskWindow = 6 * time.Hour
 	// ExpireAfter: unanswered listings close by themselves.
 	ExpireAfter = 36 * time.Hour
 	// CounterpartWindow around the departure for "who did you ride with?".
@@ -138,7 +139,11 @@ func (s *Service) AskDue(ctx context.Context) (int, error) {
 	}
 	sent := 0
 	for _, d := range due {
-		text, rows := followupMessage(d, now)
+		route := matching.RegionName(d.FromRegion, d.OwnerLanguage) + " → " + matching.RegionName(d.ToRegion, d.OwnerLanguage)
+		if l, err := s.listings.GetByID(ctx, d.ID); err == nil {
+			route = matching.Route(l, d.OwnerLanguage) // with districts: "Navoiy, Karmana → Navoiy, Zarafşon"
+		}
+		text, rows := followupMessage(d, route, now)
 		if s.notifier != nil {
 			s.notifier.Push(ctx, d.OwnerID, entity.NotifyFollowup, text, "/listings/"+d.ID.String())
 		}
@@ -208,7 +213,7 @@ func contactText(l entity.Listing, viewer entity.Profile) string {
 	if who == "" {
 		who = "Kimdir"
 	}
-	route := matching.RegionName(l.FromRegion, l.Owner.LanguageCode) + " → " + matching.RegionName(l.ToRegion, l.Owner.LanguageCode)
+	route := matching.Route(l, l.Owner.LanguageCode)
 	if strings.HasPrefix(l.Owner.LanguageCode, "ru") {
 		return fmt.Sprintf("📞 %s посмотрел(а) ваш номер\n%s", who, route)
 	}
@@ -413,9 +418,8 @@ func starsRow(lid uuid.UUID, pid string) [][]Button {
 	return [][]Button{row[:3], row[3:]}
 }
 
-func followupMessage(d entity.FollowupDue, now time.Time) (string, [][]Button) {
+func followupMessage(d entity.FollowupDue, route string, now time.Time) (string, [][]Button) {
 	ru := strings.HasPrefix(d.OwnerLanguage, "ru")
-	route := matching.RegionName(d.FromRegion, d.OwnerLanguage) + " → " + matching.RegionName(d.ToRegion, d.OwnerLanguage)
 	text := fmt.Sprintf(pick(ru, "🚕 Поездка %s (%s) состоялась?\nСнимем объявление, чтобы вам больше не звонили.", "🚕 %s (%s) safari böldimi?\nEʼlonni öçiramiz — sizga boşqa qönğiroq qilişmaydi."), route, matching.When(d.DepartsAt, now, d.OwnerLanguage))
 	id := d.ID.String()
 	found := pick(ru, "✅ Да, нашёл через Safar", "✅ Ha, Safar orqali topdim")

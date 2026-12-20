@@ -256,6 +256,9 @@ func RegionName(code, languageCode string) string {
 	return code
 }
 
+// Route is "Navoiy, Karmana → Toşkent şahri" in the user's language (districts and places included).
+func Route(l entity.Listing, languageCode string) string { return route(l, langOf(languageCode)) }
+
 // When formats a departure for bot texts ("Bugun (08.11), 14:00").
 func When(t, now time.Time, languageCode string) string { return when(t, now, langOf(languageCode)) }
 

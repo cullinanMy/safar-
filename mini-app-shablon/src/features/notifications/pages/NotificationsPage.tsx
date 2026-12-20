@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { BadgeCheck, Bell, BellRing, CarTaxiFront, CheckCheck, Megaphone, Phone, ShieldAlert, Star, UserPlus, type LucideIcon } from 'lucide-react'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
+import { latinToCyrillic } from '@/shared/i18n/translit'
 import { Button, ErrorState, Page, PageLoader, Spinner } from '@/shared/ui'
 import { cn, formatDate } from '@/shared/utils'
 import { type AppNotification, type NotificationKind, useMarkAllRead, useMarkRead, useNotifications } from '../api/notifications'
@@ -29,6 +30,8 @@ export default function NotificationsPage() {
   const markAll = useMarkAllRead()
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
   const unread = list.data?.pages[0]?.unread ?? 0
+  // Server matnlari o'zbekcha lotinda keladi — kirill tanlanganda shu yerda o'giriladi
+  const tx = (text: string) => (i18n.language === 'uz-Cyrl' ? latinToCyrillic(text) : text)
 
   const open = (n: AppNotification) => {
     haptic.impact('light')
@@ -68,8 +71,8 @@ export default function NotificationsPage() {
                       <Icon size={20} strokeWidth={1.8} />
                     </span>
                     <span className={s.text}>
-                      <span className={s.title}>{n.title}</span>
-                      {n.body && <span className={s.body}>{n.body}</span>}
+                      <span className={s.title}>{tx(n.title)}</span>
+                      {n.body && <span className={s.body}>{tx(n.body)}</span>}
                       <span className={s.time}>
                         {formatDate(n.created_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }, i18n.language as 'uz')}
                       </span>

@@ -152,6 +152,15 @@ func TestAdminPanelFlow(t *testing.T) {
 	}
 	expectStatus(t, c.do(http.MethodPost, "/v1/admin/listings/"+listings.Items[0].ID+"/close", adminAuth, nil), http.StatusOK)
 	expectProblem(t, c.do(http.MethodPost, "/v1/admin/listings/"+listings.Items[0].ID+"/close", adminAuth, nil), http.StatusConflict, codeAlreadyClosed)
+	// yopilish sababi böyiça filtr
+	for q, want := range map[string]int64{"closed:admin": 1, "closed:found_safar": 0, "closed": 1} {
+		rr = c.do(http.MethodGet, "/v1/admin/listings?status="+q, adminAuth, nil)
+		expectStatus(t, rr, http.StatusOK)
+		decodeJSON(t, rr, &listings)
+		if listings.Total != want {
+			t.Fatalf("status=%s: want %d, got %d", q, want, listings.Total)
+		}
+	}
 
 	// No bot token in tests -> broadcasting is reported as not configured.
 	expectProblem(t, c.do(http.MethodPost, "/v1/admin/broadcast", adminAuth, map[string]any{"audience": "all", "text": "Salom"}), http.StatusConflict, codeNoBot)

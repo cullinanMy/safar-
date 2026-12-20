@@ -69,7 +69,8 @@ SELECT sqlc.embed(l),
 FROM listings l
 JOIN profiles p ON p.id = l.owner_id
 WHERE (sqlc.arg('kind')::text = '' OR l.kind = sqlc.arg('kind')::text)
-  AND (sqlc.arg('status')::text = '' OR l.status = sqlc.arg('status')::text)
+  -- status: active | closed | closed:<close_reason> (found_safar, found_other, cancelled, expired, admin)
+  AND (sqlc.arg('status')::text = '' OR l.status = sqlc.arg('status')::text OR 'closed:' || l.close_reason = sqlc.arg('status')::text)
   AND (sqlc.arg('search')::text = ''
        OR l.phone LIKE '%' || sqlc.arg('search')::text || '%'
        OR p.first_name ILIKE '%' || sqlc.arg('search')::text || '%'
@@ -84,7 +85,8 @@ SELECT COUNT(*)::bigint
 FROM listings l
 JOIN profiles p ON p.id = l.owner_id
 WHERE (sqlc.arg('kind')::text = '' OR l.kind = sqlc.arg('kind')::text)
-  AND (sqlc.arg('status')::text = '' OR l.status = sqlc.arg('status')::text)
+  -- status: active | closed | closed:<close_reason> (found_safar, found_other, cancelled, expired, admin)
+  AND (sqlc.arg('status')::text = '' OR l.status = sqlc.arg('status')::text OR 'closed:' || l.close_reason = sqlc.arg('status')::text)
   AND (sqlc.arg('search')::text = ''
        OR l.phone LIKE '%' || sqlc.arg('search')::text || '%'
        OR p.first_name ILIKE '%' || sqlc.arg('search')::text || '%'

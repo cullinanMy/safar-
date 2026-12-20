@@ -134,7 +134,8 @@ SELECT COUNT(*)::bigint
 FROM listings l
 JOIN profiles p ON p.id = l.owner_id
 WHERE ($1::text = '' OR l.kind = $1::text)
-  AND ($2::text = '' OR l.status = $2::text)
+  -- status: active | closed | closed:<close_reason> (found_safar, found_other, cancelled, expired, admin)
+  AND ($2::text = '' OR l.status = $2::text OR 'closed:' || l.close_reason = $2::text)
   AND ($3::text = ''
        OR l.phone LIKE '%' || $3::text || '%'
        OR p.first_name ILIKE '%' || $3::text || '%'
@@ -346,7 +347,8 @@ SELECT l.id, l.owner_id, l.kind, l.from_region, l.from_place, l.to_region, l.to_
 FROM listings l
 JOIN profiles p ON p.id = l.owner_id
 WHERE ($1::text = '' OR l.kind = $1::text)
-  AND ($2::text = '' OR l.status = $2::text)
+  -- status: active | closed | closed:<close_reason> (found_safar, found_other, cancelled, expired, admin)
+  AND ($2::text = '' OR l.status = $2::text OR 'closed:' || l.close_reason = $2::text)
   AND ($3::text = ''
        OR l.phone LIKE '%' || $3::text || '%'
        OR p.first_name ILIKE '%' || $3::text || '%'

@@ -69,7 +69,7 @@ export interface Listing {
 }
 
 /** "Topdim": Safar orqali / boshqa joydan topdim, rejam o'zgardi; admin — admin yopgan */
-export type CloseReason = 'found_safar' | 'found_other' | 'cancelled' | 'admin'
+export type CloseReason = 'found_safar' | 'found_other' | 'cancelled' | 'admin' | 'expired'
 
 export interface ListingSearchParams {
   kind: ListingKind

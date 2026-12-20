@@ -410,3 +410,11 @@
   flex-shrink: 0;
   color: var(--color-hint);
 }
+
+.reasonHint {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-hint);
+}

@@ -207,7 +207,7 @@ func (r *AdminRepository) ListListings(_ context.Context, f repo.AdminListingFil
 		if !f.DayFrom.IsZero() && (l.DepartsAt.Before(f.DayFrom) || !l.DepartsAt.Before(f.DayTo)) {
 			continue
 		}
-		if (f.Kind != "" && string(l.Kind) != f.Kind) || (f.Status != "" && string(l.Status) != f.Status) {
+		if (f.Kind != "" && string(l.Kind) != f.Kind) || (f.Status != "" && string(l.Status) != f.Status && "closed:"+string(l.CloseReason) != f.Status) {
 			continue
 		}
 		p := r.s.profiles[l.OwnerID]
