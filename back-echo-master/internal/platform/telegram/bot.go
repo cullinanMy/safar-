@@ -40,6 +40,8 @@ type User struct {
 
 type Chat struct {
 	ID int64 `json:"id"`
+	// Type: "private" (odam bilan shaxsiy chat), "group", "supergroup", "channel".
+	Type string `json:"type"`
 }
 
 type Message struct {

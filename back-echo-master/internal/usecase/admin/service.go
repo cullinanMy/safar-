@@ -283,6 +283,11 @@ func (s *Service) Listings(ctx context.Context, kind, status, search, day string
 	return s.admin.ListListings(ctx, f)
 }
 
+// ListingAudience: who opened the listing and who tapped call/write on it.
+func (s *Service) ListingAudience(ctx context.Context, id uuid.UUID) (entity.ListingAudience, error) {
+	return s.admin.ListingAudience(ctx, id)
+}
+
 func (s *Service) CloseListing(ctx context.Context, id uuid.UUID) error {
 	ok, err := s.admin.CloseListing(ctx, id)
 	if err != nil {

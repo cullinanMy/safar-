@@ -19,6 +19,7 @@ import {
   type AdminUser,
   type Audience,
   type BroadcastStatus,
+  type ListingAudience,
   type ListingFilter,
   type Paged,
   type SearchMiss,
@@ -39,6 +40,7 @@ export const adminApi = {
   inboxMention: async ({ telegramId, name }: { telegramId: number; name: string }) => {
     await api.post(`/admin/inbox/${telegramId}/mention`, { name })
   },
+  audience: async (id: string, signal?: AbortSignal) => (await api.get<ListingAudience>(`/admin/listings/${id}/audience`, { signal })).data,
   shares: async (signal?: AbortSignal) => (await api.get<AdminShares>('/admin/shares', { signal })).data,
   noShows: async (signal?: AbortSignal) => (await api.get<{ items: AdminNoShow[] }>('/admin/no-shows', { signal })).data.items,
   inviters: async (signal?: AbortSignal) => (await api.get<{ items: AdminInviter[] }>('/admin/referrals', { params: { limit: 10 }, signal })).data.items,
@@ -118,6 +120,7 @@ export const adminKeys = {
   feedback: (rating: number) => [...adminKeys.all, 'feedback', rating] as const,
   misses: (days: number) => [...adminKeys.all, 'misses', days] as const,
   user: (id: string) => [...adminKeys.all, 'user', id] as const,
+  audience: (id: string) => [...adminKeys.all, 'audience', id] as const,
   inbox: () => [...adminKeys.all, 'inbox'] as const,
   inboxThread: (id: number) => [...adminKeys.all, 'inbox', id] as const,
 }
@@ -169,6 +172,14 @@ export const useInboxThread = (telegramId: number | null) =>
     refetchInterval: 15_000,
   })
 /** Bot adminga odamning ismini tg://user?id= havola qilib yuboradi (username yo'q odamni Telegram'da ochish uchun) */
+/** Eʼlonni kim körgan / kim bogʻlangan (sheet oçiq bölsa yuklanadi) */
+export const useListingAudience = (id: string | null) =>
+  useQuery({
+    queryKey: adminKeys.audience(id ?? ''),
+    queryFn: ({ signal }) => adminApi.audience(id ?? '', signal),
+    enabled: Boolean(id),
+    staleTime: 15_000,
+  })
 export const useInboxMention = () => useMutation({ mutationFn: adminApi.inboxMention })
 
 export function useInboxReply() {

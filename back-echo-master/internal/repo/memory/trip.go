@@ -11,6 +11,12 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/repo"
 )
 
+type view struct {
+	listingID, viewerID uuid.UUID
+	first, last         time.Time
+	count               int
+}
+
 type contact struct {
 	listingID, viewerID uuid.UUID
 	at                  time.Time
@@ -200,6 +206,21 @@ func (r *TripRepository) RatingTags(_ context.Context, profileID uuid.UUID) ([]e
 type share struct {
 	listing, profile uuid.UUID
 	at               time.Time
+}
+
+func (r *TripRepository) RecordView(_ context.Context, listingID, viewerID uuid.UUID) error {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	now := time.Now()
+	for i, v := range r.s.views {
+		if v.listingID == listingID && v.viewerID == viewerID {
+			r.s.views[i].count++
+			r.s.views[i].last = now
+			return nil
+		}
+	}
+	r.s.views = append(r.s.views, view{listingID, viewerID, now, now, 1})
+	return nil
 }
 
 func (r *TripRepository) RecordShare(_ context.Context, listingID, profileID uuid.UUID) error {

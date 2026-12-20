@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -24,6 +24,7 @@ import { carName, paths, toUser } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { openExternal } from '@/shared/lib/telegram'
 import { AmenityList, Avatar, Banner, Button, Card, Chip, ChipRow, ErrorState, Page, PageLoader, Section } from '@/shared/ui'
+import { listingsApi } from '../api/listings.api'
 import { useListingQuery } from '../api/listings.queries'
 import { ContactActions } from '../components/ContactActions'
 import { FoundSheet } from '../components/FoundSheet'
@@ -52,6 +53,15 @@ export default function ListingDetailPage() {
   // Yangi e'lon joylangandan keyin: "Guruhlarga ulashing" taklifi
   const created = location.state as { created?: boolean; regular?: boolean } | null
   const justCreated = Boolean(created?.created)
+
+  // Boşqaning eʼlonini oçdi — admin panel «Kim kördi» uçun bir marta yoziladi (egasi/admin backendda hisoblanmaydi)
+  const viewed = useRef('')
+  const viewId = query.data && !query.data.is_mine ? query.data.id : ''
+  useEffect(() => {
+    if (!viewId || viewed.current === viewId) return
+    viewed.current = viewId
+    listingsApi.view(viewId).catch(() => {})
+  }, [viewId])
 
   if (query.isPending) return <PageLoader />
   if (query.isError) return <ErrorState message={errorText(query.error)} onRetry={query.refetch} />

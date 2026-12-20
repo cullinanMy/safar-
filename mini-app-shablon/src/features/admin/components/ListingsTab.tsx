@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search } from 'lucide-react'
+import { Eye, Search } from 'lucide-react'
 import { ListingCard } from '@/features/listings'
 import { useDebounce, useErrorMessage, useHaptic } from '@/shared/hooks'
 import { showAlert, showConfirm } from '@/shared/lib/telegram'
@@ -9,6 +9,7 @@ import { cn } from '@/shared/utils'
 import { useAdminListings, useCloseListing } from '../api/admin'
 import type { CloseReason } from '@/features/listings'
 import type { AdminListing, ListingFilter } from '../model/types'
+import { ListingAudienceSheet } from './ListingAudienceSheet'
 import s from './admin.module.css'
 
 export function AdminListingRow({ listing }: { listing: AdminListing }) {
@@ -16,6 +17,7 @@ export function AdminListingRow({ listing }: { listing: AdminListing }) {
   const haptic = useHaptic()
   const errorText = useErrorMessage()
   const close = useCloseListing()
+  const [audience, setAudience] = useState(false)
 
   const onClose = async () => {
     if (!(await showConfirm(t('admin.listings.confirmClose')))) return
@@ -44,6 +46,10 @@ export function AdminListingRow({ listing }: { listing: AdminListing }) {
           </span>
         )}
       </div>
+      <button type="button" className={s.audienceBtn} onClick={() => setAudience(true)}>
+        <Eye size={16} /> {t('admin.audience.open')}
+      </button>
+      <ListingAudienceSheet listingId={audience ? listing.id : null} onClose={() => setAudience(false)} />
     </div>
   )
 }

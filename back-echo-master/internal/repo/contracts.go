@@ -140,6 +140,8 @@ type TripRepository interface {
 	RecordContact(ctx context.Context, listingID, viewerID uuid.UUID) (bool, error)
 	// RecordShare: the "Share" button was tapped on a listing (statistics only).
 	RecordShare(ctx context.Context, listingID, profileID uuid.UUID) error
+	// RecordView: viewer opened the listing (one row per viewer, counter + last time).
+	RecordView(ctx context.Context, listingID, viewerID uuid.UUID) error
 	Counterparts(ctx context.Context, listingID, ownerID uuid.UUID, from, to time.Time) ([]entity.Counterpart, error)
 	Rate(ctx context.Context, r entity.Rating) (entity.Rating, error)
 	ProfileRating(ctx context.Context, profileID uuid.UUID) (avg float64, total int64, err error)
@@ -244,6 +246,8 @@ type AdminListingFilter struct {
 }
 
 type AdminRepository interface {
+	// ListingAudience: who opened the listing and who tapped call/write (newest first).
+	ListingAudience(ctx context.Context, listingID uuid.UUID) (entity.ListingAudience, error)
 	Stats(ctx context.Context, since, departsAfter time.Time) (entity.AdminStats, error)
 	// Daily counts what happened in [from, to) plus current totals (TopMisses is filled by the caller).
 	Daily(ctx context.Context, from, to, departsAfter time.Time) (entity.DailyStats, error)

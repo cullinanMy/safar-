@@ -91,7 +91,13 @@ func (s *Service) Incoming(ctx context.Context, from int64, firstName, username,
 		msg := pick(ru, "💬 Ответ администратора Safar:\n\n", "💬 Safar admini javobi:\n\n") + text
 		if err := s.sender.SendText(ctx, target, msg); err != nil {
 			s.logger.Warn().Err(err).Int64("to", target).Msg("relay: answer")
-			return pick(ru, "⚠️ Не удалось доставить: пользователь заблокировал бота.", "⚠️ Yetkazib bölmadi: foydalanuvçi botni bloklagan."), true
+			switch e := err.Error(); {
+			case strings.Contains(e, "blocked by the user"), strings.Contains(e, "user is deactivated"):
+				return pick(ru, "⚠️ Не доставлено: пользователь заблокировал бота.", "⚠️ Yetkazib bölmadi: foydalanuvçi botni bloklagan."), true
+			case strings.Contains(e, "can't initiate conversation"), strings.Contains(e, "chat not found"):
+				return pick(ru, "⚠️ Не доставлено: пользователь не запускал бота.", "⚠️ Yetkazib bölmadi: foydalanuvçi botni oçmagan (Start bosmagan)."), true
+			}
+			return pick(ru, "⚠️ Не доставлено, попробуйте позже.", "⚠️ Yetkazib bölmadi, keyinroq urinib köring."), true
 		}
 		s.record(ctx, entity.SupportMessage{TelegramID: target, Direction: entity.SupportOut, Text: text, AdminTelegramID: from})
 		if s.store != nil {

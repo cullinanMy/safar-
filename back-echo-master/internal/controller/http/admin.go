@@ -78,6 +78,35 @@ func registerSupportPublic(api huma.API, svc *support.Service) {
 
 // adminUserDTO repeats profileDTO's fields instead of embedding it: huma's $schema link
 // transformer drops embedded fields when the struct is a top-level response body.
+type audiencePersonDTO struct {
+	ProfileID  string    `json:"profile_id"`
+	FirstName  string    `json:"first_name"`
+	LastName   string    `json:"last_name"`
+	Username   string    `json:"username"`
+	TelegramID int64     `json:"telegram_id"`
+	At         time.Time `json:"at" doc:"Last view / the call-write tap"`
+	Count      int       `json:"count" doc:"How many times opened (contacts: always 1)"`
+}
+
+type audienceDTO struct {
+	Viewers       []audiencePersonDTO `json:"viewers" doc:"Newest first, at most 200"`
+	Contacts      []audiencePersonDTO `json:"contacts" doc:"Newest first, at most 200"`
+	ViewersTotal  int64               `json:"viewers_total"`
+	Opens         int64               `json:"opens" doc:"All openings (one person may open many times)"`
+	ContactsTotal int64               `json:"contacts_total"`
+}
+
+func toAudienceDTO(items []entity.AudienceEntry) []audiencePersonDTO {
+	out := make([]audiencePersonDTO, 0, len(items))
+	for _, e := range items {
+		out = append(out, audiencePersonDTO{
+			ProfileID: e.ProfileID.String(), FirstName: e.FirstName, LastName: e.LastName, Username: e.Username,
+			TelegramID: e.TelegramID, At: e.At, Count: e.Count,
+		})
+	}
+	return out
+}
+
 type adminUserDTO struct {
 	ID            string     `json:"id"`
 	TelegramID    int64      `json:"telegram_id"`
@@ -300,6 +329,27 @@ func registerAdmin(api huma.API, svc *admin.Service, supportSvc *support.Service
 		}
 		out := &OKOutput{}
 		out.Body.OK = true
+		return out, nil
+	})
+
+	type AudienceOutput struct{ Body audienceDTO }
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "admin-listing-audience", Method: stdhttp.MethodGet, Path: "/admin/listings/{id}/audience",
+		Summary: "Who opened the listing and who tapped call/write on it", Tags: tags,
+	}), func(ctx context.Context, in *IDInput) (*AudienceOutput, error) {
+		id, err := uuid.Parse(in.ID)
+		if err != nil {
+			return nil, huma.Error404NotFound(codeNotFound)
+		}
+		a, err := svc.ListingAudience(ctx, id)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("failed to load audience")
+		}
+		out := &AudienceOutput{}
+		out.Body = audienceDTO{
+			ViewersTotal: a.ViewersTotal, Opens: a.Opens, ContactsTotal: a.ContactsTotal,
+			Viewers: toAudienceDTO(a.Viewers), Contacts: toAudienceDTO(a.Contacts),
+		}
 		return out, nil
 	})
 

@@ -174,7 +174,22 @@ func (s *Service) ExpireOld(ctx context.Context) (int, error) {
 	return len(expired), nil
 }
 
-// RecordContact notes that viewer tapped call/write on a listing (not their own).
+// RecordView: the viewer opened someone else's listing (admin panel: «Körganlar»). The owner is skipped;
+// admins are skipped by the HTTP handler.
+func (s *Service) RecordView(ctx context.Context, viewer entity.Profile, listingID uuid.UUID) error {
+	l, err := s.listings.GetByID(ctx, listingID)
+	if errors.Is(err, repo.ErrNotFound) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if l.OwnerID == viewer.ID {
+		return nil
+	}
+	return s.trips.RecordView(ctx, listingID, viewer.ID)
+}
+
 // RecordShare: "Ulashish" tugmasi bosildi — faqat statistika uchun.
 func (s *Service) RecordShare(ctx context.Context, p entity.Profile, listingID uuid.UUID) error {
 	if _, err := s.listings.GetByID(ctx, listingID); err != nil {
@@ -186,6 +201,7 @@ func (s *Service) RecordShare(ctx context.Context, p entity.Profile, listingID u
 	return s.trips.RecordShare(ctx, listingID, p.ID)
 }
 
+// RecordContact notes that viewer tapped call/write on a listing (not their own).
 func (s *Service) RecordContact(ctx context.Context, viewer entity.Profile, listingID uuid.UUID) error {
 	l, err := s.listings.GetByID(ctx, listingID)
 	if errors.Is(err, repo.ErrNotFound) {

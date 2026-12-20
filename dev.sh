@@ -114,6 +114,7 @@ else
   apply_if_missing support_messages id 202611180001_support_messages.sql
   apply_if_missing profiles licensed 202611220001_licensed.sql
   apply_if_missing_index listings_active_departs_idx 202612030001_indexes.sql
+  apply_if_missing listing_views listing_id 202612200001_listing_views.sql
   # Qo'llab-quvvatlash kartasi (bor bo'lsa tegmaydi — admin paneldagi o'zgarishlar saqlanadi)
   psql_safar < "$BACK/db/migrations/202611050003_seed_support_card.sql"
 fi

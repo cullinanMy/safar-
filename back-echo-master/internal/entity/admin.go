@@ -316,3 +316,23 @@ type AdminUserReport struct {
 	CreatedAt time.Time
 	Reporter  PersonRef
 }
+
+// AudienceEntry: someone who opened a listing (Count = how many times) or tapped call/write on it.
+type AudienceEntry struct {
+	ProfileID  uuid.UUID
+	FirstName  string
+	LastName   string
+	Username   string
+	TelegramID int64
+	At         time.Time // last view / the contact tap
+	Count      int
+}
+
+// ListingAudience: admin's "who saw / who contacted" for one listing (lists capped at 200).
+type ListingAudience struct {
+	Viewers       []AudienceEntry
+	Contacts      []AudienceEntry
+	ViewersTotal  int64
+	Opens         int64
+	ContactsTotal int64
+}

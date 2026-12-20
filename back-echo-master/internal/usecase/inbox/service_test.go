@@ -98,3 +98,17 @@ func TestMentionToAdmin(t *testing.T) {
 		t.Fatalf("no bot: %v", err)
 	}
 }
+
+func TestDeliveryErrorKinds(t *testing.T) {
+	cases := map[string]error{
+		"telegram sendMessage: Forbidden: bot can't initiate conversation with a user": ErrNotStarted,
+		"telegram sendMessage: Forbidden: bot was blocked by the user":                 ErrBotBlocked,
+		"telegram sendMessage: Forbidden: user is deactivated":                         ErrBotBlocked,
+		"telegram sendMessage: context deadline exceeded":                              ErrNotDelivered,
+	}
+	for msg, want := range cases {
+		if got := deliveryError(errors.New(msg)); got != want {
+			t.Fatalf("%q: want %v, got %v", msg, want, got)
+		}
+	}
+}

@@ -12,7 +12,11 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/inbox"
 )
 
-const codeNotDelivered = "not_delivered"
+const (
+	codeNotDelivered = "not_delivered" // Telegram boshqa sabab bilan qabul qilmadi
+	codeBotBlocked   = "bot_blocked"   // odam botni bloklagan yoki akkauntini öçirgan
+	codeNotStarted   = "not_started"   // odam botni hech oçmagan (Start bosmagan) — bot birinçi yoza olmaydi
+)
 
 type supportMessageDTO struct {
 	ID        int64     `json:"id"`
@@ -114,6 +118,10 @@ func registerAdminInbox(api huma.API, svc *inbox.Service) {
 			return nil, huma.Error422UnprocessableEntity(codeValidation)
 		case errors.Is(err, inbox.ErrNoBot):
 			return nil, huma.Error400BadRequest(codeNoBot)
+		case errors.Is(err, inbox.ErrBotBlocked):
+			return nil, huma.Error400BadRequest(codeBotBlocked)
+		case errors.Is(err, inbox.ErrNotStarted):
+			return nil, huma.Error400BadRequest(codeNotStarted)
 		case errors.Is(err, inbox.ErrNotDelivered):
 			return nil, huma.Error400BadRequest(codeNotDelivered)
 		case err != nil:

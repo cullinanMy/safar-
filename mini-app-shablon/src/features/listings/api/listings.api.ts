@@ -33,6 +33,10 @@ export const listingsApi = {
     await api.post(`/listings/${id}/contact`)
   },
   counterparts: async (id: string) => (await api.get<{ items: Counterpart[] }>(`/listings/${id}/counterparts`)).data.items,
+  /** Eʼlon oçildi — admin «Kim kördi» uçun (egasi va adminlar backendda hisobga olinmaydi) */
+  view: async (id: string) => {
+    await api.post(`/listings/${id}/view`)
+  },
   share: async (id: string) => {
     await api.post(`/listings/${id}/share`)
   },

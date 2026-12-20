@@ -248,7 +248,9 @@ export const en: TranslationSchema = {
     invalid_card: 'Card number must have 16 digits',
     broadcast_busy: 'The previous broadcast is still running, please wait',
     bot_not_configured: 'Bot token is not configured — cannot send messages',
-    not_delivered: 'Not delivered: the user blocked the bot',
+    not_delivered: 'Not delivered (Telegram error). Try again a bit later',
+    bot_blocked: 'Not delivered: the user blocked the bot or deleted the account',
+    not_started: 'Not delivered: this person never opened the bot (didn’t press Start), and a bot can’t write first. If they have a username, message them in Telegram yourself',
   },
   support: {
     title: 'Support the project',
@@ -354,6 +356,17 @@ export const en: TranslationSchema = {
       reason_expired: '⏰ No answer',
       reason_admin: '🛡 Admin',
       reasonsHint: '“No answer” — the owner didn’t answer “Did the trip happen?”, so the listing closed by itself.',
+    },
+    audience: {
+      open: 'Who viewed & contacted',
+      title: 'Who viewed this listing',
+      summary: '{{viewers}} people opened it ({{opens}} times), {{contacts}} contacted',
+      viewers: 'Viewed ({{count}})',
+      contacts: 'Contacted ({{count}})',
+      noViewers: 'Nobody has opened it yet',
+      noContacts: 'Nobody has called or written yet',
+      viewersHint: 'People who opened the listing. The owner and admins are not counted. Collected since 20 December — no earlier data.',
+      contactsHint: 'Tapped Call, copied the number or opened Telegram. Whether they actually talked is unknown; each person is counted once.',
     },
     broadcast: {
       attach: 'Attach a photo, video or file',

@@ -2878,6 +2878,21 @@ func (q *Queries) UpsertContact(ctx context.Context, arg UpsertContactParams) (i
 	return result.RowsAffected(), nil
 }
 
+const upsertListingView = `-- name: UpsertListingView :exec
+INSERT INTO listing_views (listing_id, viewer_id) VALUES ($1, $2)
+ON CONFLICT (listing_id, viewer_id) DO UPDATE SET views = listing_views.views + 1, last_at = NOW()
+`
+
+type UpsertListingViewParams struct {
+	ListingID uuid.UUID `json:"listing_id"`
+	ViewerID  uuid.UUID `json:"viewer_id"`
+}
+
+func (q *Queries) UpsertListingView(ctx context.Context, arg UpsertListingViewParams) error {
+	_, err := q.db.Exec(ctx, upsertListingView, arg.ListingID, arg.ViewerID)
+	return err
+}
+
 const upsertProfileIdentity = `-- name: UpsertProfileIdentity :one
 INSERT INTO profiles (
     id,

@@ -95,6 +95,14 @@ type ListingShare struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type ListingView struct {
+	ListingID uuid.UUID          `json:"listing_id"`
+	ViewerID  uuid.UUID          `json:"viewer_id"`
+	FirstAt   pgtype.Timestamptz `json:"first_at"`
+	LastAt    pgtype.Timestamptz `json:"last_at"`
+	Views     int32              `json:"views"`
+}
+
 type Notification struct {
 	ID        uuid.UUID          `json:"id"`
 	ProfileID uuid.UUID          `json:"profile_id"`

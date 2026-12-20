@@ -307,6 +307,10 @@ WHERE id = $1 AND owner_id = $2 AND status = 'active';
 INSERT INTO contacts (listing_id, viewer_id) VALUES ($1, $2)
 ON CONFLICT (listing_id, viewer_id) DO NOTHING;
 
+-- name: UpsertListingView :exec
+INSERT INTO listing_views (listing_id, viewer_id) VALUES ($1, $2)
+ON CONFLICT (listing_id, viewer_id) DO UPDATE SET views = listing_views.views + 1, last_at = NOW();
+
 -- name: ListTripCounterparts :many
 -- E'lon egasi kim bilan bog'langan: u qo'ng'iroq qilganlar + unga qo'ng'iroq qilganlar (safar atrofidagi 3 kun)
 SELECT DISTINCT ON (x.profile_id) x.profile_id, p.first_name, p.car_brand, p.car_model, p.role, x.at

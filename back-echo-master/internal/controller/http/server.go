@@ -152,7 +152,7 @@ func NewServer(deps Dependencies) *Server {
 			registerFeedback(telegramAPI, deps.Feedback)
 		}
 		if deps.Trips != nil {
-			registerTrips(telegramAPI, deps.Trips)
+			registerTrips(telegramAPI, deps.Trips, isAdmin)
 			registerPublicProfiles(telegramAPI, deps.Trips, deps.Photos)
 		}
 		if deps.Reports != nil {

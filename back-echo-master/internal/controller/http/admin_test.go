@@ -286,6 +286,22 @@ func TestTripAndReportEndpoints(t *testing.T) {
 
 	// yo'lovchi qo'ng'iroq tugmasini bosdi -> contact
 	expectStatus(t, c.do(http.MethodPost, "/v1/listings/"+offer.ID+"/contact", passenger, nil), http.StatusOK)
+
+	// körganlar: yo'lovçi 2 marta oçdi, egasining özi hisoblanmaydi
+	expectStatus(t, c.do(http.MethodPost, "/v1/listings/"+offer.ID+"/view", passenger, nil), http.StatusOK)
+	expectStatus(t, c.do(http.MethodPost, "/v1/listings/"+offer.ID+"/view", passenger, nil), http.StatusOK)
+	expectStatus(t, c.do(http.MethodPost, "/v1/listings/"+offer.ID+"/view", driver, nil), http.StatusOK)
+	expectStatus(t, c.do(http.MethodPost, "/v1/listings/"+offer.ID+"/view", adminAuth, nil), http.StatusOK) // admin ham hisoblanmaydi
+	expectStatus(t, c.do(http.MethodPost, "/v1/listings/00000000-0000-0000-0000-000000000000/view", passenger, nil), http.StatusNotFound)
+	var aud audienceDTO
+	rr = c.do(http.MethodGet, "/v1/admin/listings/"+offer.ID+"/audience", adminAuth, nil)
+	expectStatus(t, rr, http.StatusOK)
+	decodeJSON(t, rr, &aud)
+	if aud.ViewersTotal != 1 || aud.Opens != 2 || aud.ContactsTotal != 1 || len(aud.Viewers) != 1 || aud.Viewers[0].Count != 2 ||
+		aud.Viewers[0].FirstName != "Malika" || len(aud.Contacts) != 1 || aud.Contacts[0].FirstName != "Malika" {
+		t.Fatalf("audience: %+v", aud)
+	}
+	expectStatus(t, c.do(http.MethodGet, "/v1/admin/listings/"+offer.ID+"/audience", passenger, nil), http.StatusForbidden)
 	// haydovchini baholadi (uning e'loni bo'yicha)
 	var rated struct {
 		Rating      float64 `json:"rating"`

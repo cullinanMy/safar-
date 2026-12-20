@@ -28,7 +28,23 @@ var (
 	ErrTooLong      = errors.New("inbox: text is too long")
 	ErrNoBot        = errors.New("inbox: bot is not configured")
 	ErrNotDelivered = errors.New("inbox: not delivered")
+	// ErrBotBlocked: the user blocked the bot or deleted the account.
+	ErrBotBlocked = errors.New("inbox: bot blocked by the user")
+	// ErrNotStarted: the user never opened the bot (pressed Start) — a bot can't write first.
+	ErrNotStarted = errors.New("inbox: user never started the bot")
 )
+
+// deliveryError turns a Telegram send error into what the admin should be told.
+func deliveryError(err error) error {
+	msg := err.Error()
+	switch {
+	case strings.Contains(msg, "can't initiate conversation"), strings.Contains(msg, "chat not found"):
+		return ErrNotStarted
+	case strings.Contains(msg, "blocked by the user"), strings.Contains(msg, "user is deactivated"):
+		return ErrBotBlocked
+	}
+	return ErrNotDelivered
+}
 
 // Sender sends bot messages: plain text, or HTML (for a link that opens a user's profile).
 type Sender interface {
@@ -81,7 +97,7 @@ func (s *Service) Reply(ctx context.Context, admin entity.Profile, telegramID in
 	}
 	if err := s.sender.SendText(ctx, telegramID, AnswerText(text)); err != nil {
 		s.logger.Warn().Err(err).Int64("to", telegramID).Msg("inbox: reply")
-		return entity.SupportMessage{}, ErrNotDelivered
+		return entity.SupportMessage{}, deliveryError(err)
 	}
 	m, err := s.store.Add(ctx, entity.SupportMessage{TelegramID: telegramID, Direction: entity.SupportOut, Text: text, AdminTelegramID: admin.TelegramID})
 	if err != nil {

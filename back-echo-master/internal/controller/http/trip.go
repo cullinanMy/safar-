@@ -27,7 +27,7 @@ type counterpartDTO struct {
 	Role      string `json:"role" enum:",driver,passenger"`
 }
 
-func registerTrips(api huma.API, svc *trip.Service) {
+func registerTrips(api huma.API, svc *trip.Service, isAdmin func(int64) bool) {
 	tags := []string{"trips"}
 	type IDInput struct {
 		ID string `path:"id" format:"uuid"`
@@ -57,6 +57,39 @@ func registerTrips(api huma.API, svc *trip.Service) {
 			return nil, huma.Error500InternalServerError("failed to record contact")
 		}
 		out := &ContactOutput{}
+		out.Body.OK = true
+		return out, nil
+	})
+
+	type ViewOutput struct {
+		Body struct {
+			OK bool `json:"ok"`
+		}
+	}
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "listing-view", Method: stdhttp.MethodPost, Path: "/listings/{id}/view",
+		Summary: "The viewer opened this listing (admin panel: who saw it). Owner is ignored", Tags: tags,
+	}), func(ctx context.Context, in *IDInput) (*ViewOutput, error) {
+		p, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		id, err := uuid.Parse(in.ID)
+		if err != nil {
+			return nil, huma.Error404NotFound(codeNotFound)
+		}
+		if isAdmin != nil && isAdmin(p.TelegramID) { // adminlar tekşirib körganda «Körganlar»ga yozilmaydi
+			out := &ViewOutput{}
+			out.Body.OK = true
+			return out, nil
+		}
+		if err := svc.RecordView(ctx, p, id); err != nil {
+			if errors.Is(err, trip.ErrNotFound) {
+				return nil, huma.Error404NotFound(codeNotFound)
+			}
+			return nil, huma.Error500InternalServerError("failed to record view")
+		}
+		out := &ViewOutput{}
 		out.Body.OK = true
 		return out, nil
 	})

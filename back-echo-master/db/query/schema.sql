@@ -132,6 +132,7 @@ CREATE TABLE contacts (
 );
 
 CREATE INDEX contacts_viewer_idx ON contacts (viewer_id, created_at DESC);
+CREATE INDEX contacts_listing_idx ON contacts (listing_id, created_at DESC);
 
 -- Safardan keyin bir-birini baholash (1-5), bitta e'lon uchun bir marta
 CREATE TABLE ratings (
@@ -339,3 +340,13 @@ CREATE INDEX IF NOT EXISTS "reports_reporter_idx" ON "reports" ("reporter_id", "
 CREATE INDEX IF NOT EXISTS "ratings_to_created_idx" ON "ratings" ("to_profile_id", "created_at" DESC);
 CREATE INDEX IF NOT EXISTS "profiles_created_idx" ON "profiles" ("created_at" DESC);
 CREATE INDEX IF NOT EXISTS "driver_availability_until_idx" ON "driver_availability" ("until");
+
+-- Kim qaysi eʼlonni oçib körgan (admin: «Körganlar»); egasi va adminlar yozilmaydi
+CREATE TABLE "listing_views" (
+  "listing_id" uuid NOT NULL REFERENCES "listings" ("id") ON DELETE CASCADE,
+  "viewer_id" uuid NOT NULL REFERENCES "profiles" ("id") ON DELETE CASCADE,
+  "first_at" timestamptz NOT NULL DEFAULT now(),
+  "last_at" timestamptz NOT NULL DEFAULT now(),
+  "views" integer NOT NULL DEFAULT 1,
+  PRIMARY KEY ("listing_id", "viewer_id")
+);

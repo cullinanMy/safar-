@@ -339,3 +339,27 @@ FROM reports r JOIN profiles p ON p.id = r.reporter_id
 WHERE r.target_id = $1
 ORDER BY r.created_at DESC
 LIMIT $2;
+
+-- name: AdminListingViewers :many
+-- Eʼlonni oçib körganlar, oxirgi körgani birinçi
+SELECT v.viewer_id AS profile_id, p.first_name, p.last_name, p.username, p.telegram_id, v.last_at AS at, v.views
+FROM listing_views v
+JOIN profiles p ON p.id = v.viewer_id
+WHERE v.listing_id = $1
+ORDER BY v.last_at DESC
+LIMIT 200;
+
+-- name: AdminListingContacts :many
+-- Eʼlondagi qoʻngʻiroq/yoziş tugmasini bosganlar (har odam bir marta yoziladi)
+SELECT c.viewer_id AS profile_id, p.first_name, p.last_name, p.username, p.telegram_id, c.created_at AS at
+FROM contacts c
+JOIN profiles p ON p.id = c.viewer_id
+WHERE c.listing_id = $1
+ORDER BY c.created_at DESC
+LIMIT 200;
+
+-- name: AdminListingAudienceTotals :one
+SELECT
+    (SELECT COUNT(*) FROM listing_views v WHERE v.listing_id = sqlc.arg('listing_id'))::bigint AS viewers,
+    (SELECT COALESCE(SUM(v2.views), 0) FROM listing_views v2 WHERE v2.listing_id = sqlc.arg('listing_id'))::bigint AS opens,
+    (SELECT COUNT(*) FROM contacts c WHERE c.listing_id = sqlc.arg('listing_id'))::bigint AS contacts;

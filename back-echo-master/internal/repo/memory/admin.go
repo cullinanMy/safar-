@@ -221,6 +221,32 @@ func (r *AdminRepository) ListListings(_ context.Context, f repo.AdminListingFil
 	return page(all, f.Offset, f.Limit), int64(len(all)), nil
 }
 
+func (r *AdminRepository) ListingAudience(_ context.Context, listingID uuid.UUID) (entity.ListingAudience, error) {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	entry := func(id uuid.UUID, at time.Time, n int) entity.AudienceEntry {
+		p := r.s.profiles[id]
+		return entity.AudienceEntry{ProfileID: id, FirstName: p.FirstName, LastName: p.LastName, Username: p.Username, TelegramID: p.TelegramID, At: at, Count: n}
+	}
+	out := entity.ListingAudience{Viewers: []entity.AudienceEntry{}, Contacts: []entity.AudienceEntry{}}
+	for _, v := range r.s.views {
+		if v.listingID == listingID {
+			out.Viewers = append(out.Viewers, entry(v.viewerID, v.last, v.count))
+			out.ViewersTotal++
+			out.Opens += int64(v.count)
+		}
+	}
+	for _, c := range r.s.contacts {
+		if c.listingID == listingID {
+			out.Contacts = append(out.Contacts, entry(c.viewerID, c.at, 1))
+			out.ContactsTotal++
+		}
+	}
+	sort.Slice(out.Viewers, func(i, j int) bool { return out.Viewers[i].At.After(out.Viewers[j].At) })
+	sort.Slice(out.Contacts, func(i, j int) bool { return out.Contacts[i].At.After(out.Contacts[j].At) })
+	return out, nil
+}
+
 func (r *AdminRepository) CloseListing(_ context.Context, id uuid.UUID) (bool, error) {
 	r.s.mu.Lock()
 	defer r.s.mu.Unlock()

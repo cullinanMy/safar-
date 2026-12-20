@@ -677,6 +677,120 @@ func (q *Queries) AdminListVerifications(ctx context.Context, arg AdminListVerif
 	return items, nil
 }
 
+const adminListingAudienceTotals = `-- name: AdminListingAudienceTotals :one
+SELECT
+    (SELECT COUNT(*) FROM listing_views v WHERE v.listing_id = $1)::bigint AS viewers,
+    (SELECT COALESCE(SUM(v2.views), 0) FROM listing_views v2 WHERE v2.listing_id = $1)::bigint AS opens,
+    (SELECT COUNT(*) FROM contacts c WHERE c.listing_id = $1)::bigint AS contacts
+`
+
+type AdminListingAudienceTotalsRow struct {
+	Viewers  int64 `json:"viewers"`
+	Opens    int64 `json:"opens"`
+	Contacts int64 `json:"contacts"`
+}
+
+func (q *Queries) AdminListingAudienceTotals(ctx context.Context, listingID uuid.UUID) (AdminListingAudienceTotalsRow, error) {
+	row := q.db.QueryRow(ctx, adminListingAudienceTotals, listingID)
+	var i AdminListingAudienceTotalsRow
+	err := row.Scan(&i.Viewers, &i.Opens, &i.Contacts)
+	return i, err
+}
+
+const adminListingContacts = `-- name: AdminListingContacts :many
+SELECT c.viewer_id AS profile_id, p.first_name, p.last_name, p.username, p.telegram_id, c.created_at AS at
+FROM contacts c
+JOIN profiles p ON p.id = c.viewer_id
+WHERE c.listing_id = $1
+ORDER BY c.created_at DESC
+LIMIT 200
+`
+
+type AdminListingContactsRow struct {
+	ProfileID  uuid.UUID          `json:"profile_id"`
+	FirstName  string             `json:"first_name"`
+	LastName   string             `json:"last_name"`
+	Username   string             `json:"username"`
+	TelegramID int64              `json:"telegram_id"`
+	At         pgtype.Timestamptz `json:"at"`
+}
+
+// Eʼlondagi qoʻngʻiroq/yoziş tugmasini bosganlar (har odam bir marta yoziladi)
+func (q *Queries) AdminListingContacts(ctx context.Context, listingID uuid.UUID) ([]AdminListingContactsRow, error) {
+	rows, err := q.db.Query(ctx, adminListingContacts, listingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListingContactsRow
+	for rows.Next() {
+		var i AdminListingContactsRow
+		if err := rows.Scan(
+			&i.ProfileID,
+			&i.FirstName,
+			&i.LastName,
+			&i.Username,
+			&i.TelegramID,
+			&i.At,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminListingViewers = `-- name: AdminListingViewers :many
+SELECT v.viewer_id AS profile_id, p.first_name, p.last_name, p.username, p.telegram_id, v.last_at AS at, v.views
+FROM listing_views v
+JOIN profiles p ON p.id = v.viewer_id
+WHERE v.listing_id = $1
+ORDER BY v.last_at DESC
+LIMIT 200
+`
+
+type AdminListingViewersRow struct {
+	ProfileID  uuid.UUID          `json:"profile_id"`
+	FirstName  string             `json:"first_name"`
+	LastName   string             `json:"last_name"`
+	Username   string             `json:"username"`
+	TelegramID int64              `json:"telegram_id"`
+	At         pgtype.Timestamptz `json:"at"`
+	Views      int32              `json:"views"`
+}
+
+// Eʼlonni oçib körganlar, oxirgi körgani birinçi
+func (q *Queries) AdminListingViewers(ctx context.Context, listingID uuid.UUID) ([]AdminListingViewersRow, error) {
+	rows, err := q.db.Query(ctx, adminListingViewers, listingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListingViewersRow
+	for rows.Next() {
+		var i AdminListingViewersRow
+		if err := rows.Scan(
+			&i.ProfileID,
+			&i.FirstName,
+			&i.LastName,
+			&i.Username,
+			&i.TelegramID,
+			&i.At,
+			&i.Views,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const adminNoShows = `-- name: AdminNoShows :many
 SELECT p.id, p.first_name, p.last_name, p.username, p.role, COUNT(*)::bigint AS total
 FROM ratings r

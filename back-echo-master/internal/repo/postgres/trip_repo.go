@@ -160,6 +160,10 @@ func (r *TripRepository) RatingTags(ctx context.Context, profileID uuid.UUID) ([
 	return out, nil
 }
 
+func (r *TripRepository) RecordView(ctx context.Context, listingID, viewerID uuid.UUID) error {
+	return r.queries.UpsertListingView(ctx, sqlc.UpsertListingViewParams{ListingID: listingID, ViewerID: viewerID})
+}
+
 func (r *TripRepository) RecordShare(ctx context.Context, listingID, profileID uuid.UUID) error {
 	return r.queries.CreateListingShare(ctx, sqlc.CreateListingShareParams{ListingID: listingID, ProfileID: profileID})
 }

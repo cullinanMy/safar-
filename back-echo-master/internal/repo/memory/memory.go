@@ -34,6 +34,7 @@ type Store struct {
 	photos    map[uuid.UUID]entity.Photo
 	avail     map[uuid.UUID]entity.Availability
 	shares    []share
+	views     []view
 	availLog  []availMark
 	inbox     []entity.SupportMessage
 	seq       int64

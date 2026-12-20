@@ -126,6 +126,11 @@ func run(ctx context.Context, cfg config.Config) error {
 			if msg == nil || msg.From == nil {
 				continue
 			}
+			// Faqat shaxsiy chat. Bot guruhda (masalan, kanal izohlari guruhida) bo'lsa, u yerdagi xabarlar
+			// "botga xabar" bo'lib admin panelga tushib qolardi — javob esa yetib bormasdi (odam botni boshlamagan).
+			if msg.Chat.Type != "" && msg.Chat.Type != "private" {
+				continue
+			}
 			if verify != nil {
 				// /start verify — hujjat yuborishni boshlash
 				if fields := strings.Fields(msg.Text); len(fields) == 2 && strings.HasPrefix(fields[0], "/start") && fields[1] == verification.StartPayload {
