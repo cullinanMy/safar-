@@ -86,3 +86,10 @@
   gap: 8px;
   margin-top: 14px;
 }
+
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}

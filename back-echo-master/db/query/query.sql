@@ -270,8 +270,19 @@ SET channel_message_id = $2
 WHERE id = $1;
 
 -- name: CreateSearchMiss :exec
+-- Bir odamning bir xil qidiruvi 30 daqiqada bir marta yoziladi (sahifa har 20 soniyada yangilanadi — sanoq şişmasin)
 INSERT INTO search_misses (profile_id, kind, from_region, to_region, from_district, to_district, date)
-VALUES ($1, $2, $3, $4, $5, $6, $7);
+SELECT sqlc.narg('profile_id')::uuid, sqlc.arg('kind')::text, sqlc.arg('from_region')::text, sqlc.arg('to_region')::text,
+       sqlc.arg('from_district')::text, sqlc.arg('to_district')::text, sqlc.narg('date')::date
+WHERE NOT EXISTS (
+    SELECT 1 FROM search_misses m
+    WHERE m.profile_id IS NOT DISTINCT FROM sqlc.narg('profile_id')::uuid
+      AND m.kind = sqlc.arg('kind')::text
+      AND m.from_region = sqlc.arg('from_region')::text AND m.to_region = sqlc.arg('to_region')::text
+      AND m.from_district = sqlc.arg('from_district')::text AND m.to_district = sqlc.arg('to_district')::text
+      AND m.date IS NOT DISTINCT FROM sqlc.narg('date')::date
+      AND m.created_at > NOW() - INTERVAL '30 minutes'
+);
 
 -- name: ListFollowupDue :many
 -- Safari o'tgan, hali "Bo'ldimi?" so'ralmagan faol e'lonlar
@@ -616,3 +627,33 @@ INSERT INTO listing_shares (listing_id, profile_id) VALUES ($1, $2);
 
 -- name: LogAvailability :exec
 INSERT INTO availability_log (profile_id, region, hours) VALUES ($1, $2, $3);
+
+-- name: UpsertAvailabilityContact :exec
+INSERT INTO availability_contacts (driver_id, viewer_id) VALUES ($1, $2)
+ON CONFLICT (driver_id, viewer_id) DO UPDATE SET created_at = NOW();
+
+-- name: LogAvailabilityOutcome :exec
+INSERT INTO availability_outcomes (profile_id, region, outcome) VALUES ($1, $2, $3);
+
+-- name: AvailabilityCounterparts :many
+-- Böş haydovçiga oxirgi vaqtda qönğiroq qilgan yölovçilar («Kim bilan ketdingiz?»)
+SELECT c.viewer_id AS profile_id, p.first_name, p.car_brand, p.car_model, p.role
+FROM availability_contacts c
+JOIN profiles p ON p.id = c.viewer_id
+WHERE c.driver_id = sqlc.arg('driver_id') AND c.created_at >= sqlc.arg('since')::timestamptz AND p.blocked_at IS NULL
+ORDER BY c.created_at DESC
+LIMIT 10;
+
+-- name: AvailabilityRelated :one
+-- Ikki odam «Hozir böşman» orqali boğlanganmi (qaysi biri haydovçi bölişidan qat'i nazar)
+SELECT EXISTS (
+    SELECT 1 FROM availability_contacts c
+    WHERE ((c.driver_id = sqlc.arg('a') AND c.viewer_id = sqlc.arg('b')) OR (c.driver_id = sqlc.arg('b') AND c.viewer_id = sqlc.arg('a')))
+      AND c.created_at >= sqlc.arg('since')::timestamptz
+)::boolean AS related;
+
+-- name: RatedWithoutListingSince :one
+SELECT EXISTS (
+    SELECT 1 FROM ratings r
+    WHERE r.from_profile_id = $1 AND r.to_profile_id = $2 AND r.listing_id IS NULL AND r.created_at >= sqlc.arg('since')::timestamptz
+)::boolean AS rated;

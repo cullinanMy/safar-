@@ -602,13 +602,16 @@ func registerAdminDemand(api huma.API, svc *admin.Service) {
 		Days int `query:"days" minimum:"1" maximum:"90" default:"7"`
 	}
 	type MissDTO struct {
-		Kind       string    `json:"kind" enum:"offer,request" doc:"What was searched: offer = passengers looking for drivers"`
-		FromRegion string    `json:"from_region"`
-		ToRegion   string    `json:"to_region"`
-		Searches   int64     `json:"searches"`
-		People     int64     `json:"people"`
-		Upcoming   int64     `json:"upcoming" doc:"Searches for today or a later date"`
-		LastAt     time.Time `json:"last_at"`
+		Kind       string `json:"kind" enum:"offer,request" doc:"What was searched: offer = passengers looking for drivers"`
+		FromRegion string `json:"from_region"`
+		ToRegion   string `json:"to_region"`
+		// "" — butun viloyat (tuman tanlanmagan)
+		FromDistrict string    `json:"from_district"`
+		ToDistrict   string    `json:"to_district"`
+		Searches     int64     `json:"searches"`
+		People       int64     `json:"people"`
+		Upcoming     int64     `json:"upcoming" doc:"Searches for today or a later date"`
+		LastAt       time.Time `json:"last_at"`
 	}
 	type DemandOutput struct {
 		Body struct {
@@ -626,7 +629,7 @@ func registerAdminDemand(api huma.API, svc *admin.Service) {
 		out := &DemandOutput{}
 		out.Body.Items = make([]MissDTO, 0, len(items))
 		for _, m := range items {
-			out.Body.Items = append(out.Body.Items, MissDTO{Kind: string(m.Kind), FromRegion: m.FromRegion, ToRegion: m.ToRegion,
+			out.Body.Items = append(out.Body.Items, MissDTO{Kind: string(m.Kind), FromRegion: m.FromRegion, ToRegion: m.ToRegion, FromDistrict: m.FromDistrict, ToDistrict: m.ToDistrict,
 				Searches: m.Searches, People: m.People, Upcoming: m.Upcoming, LastAt: m.LastAt.UTC()})
 		}
 		return out, nil

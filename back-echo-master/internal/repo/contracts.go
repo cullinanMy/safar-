@@ -290,6 +290,16 @@ type AvailabilityRepository interface {
 	DeleteExpired(ctx context.Context, before time.Time) (int64, error)
 	// Log: one row per "I am free" tap (statistics).
 	Log(ctx context.Context, profileID uuid.UUID, region string, hours int) error
+	// RecordContact: a passenger tapped call on a free driver (one row per pair, last time kept).
+	RecordContact(ctx context.Context, driverID, viewerID uuid.UUID) error
+	// LogOutcome: what the driver said when tapping "Band bo'ldim" (found_safar | found_other | busy).
+	LogOutcome(ctx context.Context, profileID uuid.UUID, region, outcome string) error
+	// Counterparts: passengers who called this free driver since `since` (newest first).
+	Counterparts(ctx context.Context, driverID uuid.UUID, since time.Time) ([]entity.Counterpart, error)
+	// Related: a and b were connected through "Hozir bo'shman" since `since` (either one the driver).
+	Related(ctx context.Context, a, b uuid.UUID, since time.Time) (bool, error)
+	// RatedSince: from already rated to without a listing since `since` (one free-trip rating a day).
+	RatedSince(ctx context.Context, from, to uuid.UUID, since time.Time) (bool, error)
 }
 
 // PhotoRepository: rows for profile and car photos (bytes are in the media store).

@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/rs/zerolog"
 
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/entity"
@@ -34,7 +35,37 @@ var (
 	ErrBadRegion = errors.New("availability: unknown region or district")
 	ErrBadHours  = fmt.Errorf("availability: hours must be 1..%d", MaxHours)
 	ErrBadSeats  = fmt.Errorf("availability: seats must be 1..%d", MaxSeats)
+
+	ErrBadOutcome   = errors.New("availability: unknown outcome")
+	ErrUnrelated    = errors.New("availability: these two were not connected")
+	ErrSelfRating   = errors.New("availability: cannot rate yourself")
+	ErrAlreadyRated = errors.New("availability: already rated today")
+	ErrBadRating    = errors.New("availability: bad stars, tags or comment")
+	ErrNotFound     = errors.New("availability: profile not found")
 )
+
+// Outcome: what the driver says when tapping "Band bo'ldim".
+type Outcome string
+
+const (
+	OutcomeFoundSafar Outcome = "found_safar" // Safar orqali yo'lovchi topdim
+	OutcomeFoundOther Outcome = "found_other" // boshqa joydan topdim
+	OutcomeBusy       Outcome = "busy"        // shunchaki band bo'ldim / vaqtim tugadi
+
+	// ContactWindow: who called a free driver within this window counts as "connected" (rating, "kim bilan ketdingiz?").
+	ContactWindow = 24 * time.Hour
+	maxComment    = 500
+)
+
+// Rater stores a rating (the trips repository).
+type Rater interface {
+	Rate(ctx context.Context, r entity.Rating) (entity.Rating, error)
+}
+
+// ProfileGetter loads the rated person.
+type ProfileGetter interface {
+	GetByID(ctx context.Context, id uuid.UUID) (entity.Profile, error)
+}
 
 // Messenger sends a bot message with a Mini App button.
 type Messenger interface {
@@ -49,10 +80,19 @@ type Service struct {
 	logger    zerolog.Logger
 	now       func() time.Time
 	wg        sync.WaitGroup
+	ratings   Rater
+	profiles  ProfileGetter
+	newID     func() uuid.UUID
 }
 
 func NewService(avail repo.AvailabilityRepository, messenger Messenger, webAppURL string, logger zerolog.Logger) *Service {
-	return &Service{avail: avail, messenger: messenger, webAppURL: strings.TrimRight(webAppURL, "/"), logger: logger, now: time.Now}
+	return &Service{avail: avail, messenger: messenger, webAppURL: strings.TrimRight(webAppURL, "/"), logger: logger, now: time.Now, newID: uuid.New}
+}
+
+// WithRatings lets drivers and passengers rate each other after a "Hozir bo'shman" trip.
+func (s *Service) WithRatings(r Rater, profiles ProfileGetter) *Service {
+	s.ratings, s.profiles = r, profiles
+	return s
 }
 
 func (s *Service) WithNotifier(n notification.Notifier) *Service {
@@ -108,10 +148,102 @@ func (s *Service) Mine(ctx context.Context, p entity.Profile) (entity.Availabili
 	return a, true, nil
 }
 
-// Clear: "Band bo'ldim".
+// Clear: "Band bo'ldim" (old clients, no answer).
 func (s *Service) Clear(ctx context.Context, p entity.Profile) error {
 	_, err := s.avail.Clear(ctx, p.ID)
 	return err
+}
+
+// Close: "Band bo'ldim" with the driver's answer — the outcome is saved for statistics, then the mark is removed.
+func (s *Service) Close(ctx context.Context, p entity.Profile, outcome Outcome) error {
+	switch outcome {
+	case OutcomeFoundSafar, OutcomeFoundOther, OutcomeBusy:
+	default:
+		return ErrBadOutcome
+	}
+	region := ""
+	if a, err := s.avail.Get(ctx, p.ID); err == nil {
+		region = a.Region
+	}
+	if err := s.avail.LogOutcome(ctx, p.ID, region, string(outcome)); err != nil {
+		s.logger.Warn().Err(err).Msg("availability: log outcome")
+	}
+	_, err := s.avail.Clear(ctx, p.ID)
+	return err
+}
+
+// RecordContact: a passenger tapped call on a free driver (from the "Bo'sh haydovchilar" list).
+func (s *Service) RecordContact(ctx context.Context, viewer entity.Profile, driverID uuid.UUID) error {
+	if viewer.ID == driverID {
+		return nil
+	}
+	return s.avail.RecordContact(ctx, driverID, viewer.ID)
+}
+
+// Counterparts: passengers who called this free driver in the last day ("Kim bilan ketdingiz?").
+func (s *Service) Counterparts(ctx context.Context, driver entity.Profile) ([]entity.Counterpart, error) {
+	return s.avail.Counterparts(ctx, driver.ID, s.now().Add(-ContactWindow))
+}
+
+// RateInput: a rating for a "Hozir bo'shman" trip (there is no listing).
+type RateInput struct {
+	ToProfileID uuid.UUID
+	Stars       int
+	Comment     string
+	Tags        []string
+}
+
+// Rate: driver and passenger connected through "Hozir bo'shman" rate each other (once a day per pair).
+func (s *Service) Rate(ctx context.Context, from entity.Profile, in RateInput) (entity.Rating, error) {
+	if s.ratings == nil || s.profiles == nil {
+		return entity.Rating{}, ErrUnrelated
+	}
+	in.Comment = strings.TrimSpace(in.Comment)
+	switch {
+	case in.ToProfileID == from.ID:
+		return entity.Rating{}, ErrSelfRating
+	case in.Stars < 1 || in.Stars > 5 || len([]rune(in.Comment)) > maxComment:
+		return entity.Rating{}, ErrBadRating
+	}
+	since := s.now().Add(-ContactWindow)
+	related, err := s.avail.Related(ctx, from.ID, in.ToProfileID, since)
+	if err != nil {
+		return entity.Rating{}, err
+	}
+	if !related {
+		return entity.Rating{}, ErrUnrelated
+	}
+	rated, err := s.avail.RatedSince(ctx, from.ID, in.ToProfileID, since)
+	if err != nil {
+		return entity.Rating{}, err
+	}
+	if rated {
+		return entity.Rating{}, ErrAlreadyRated
+	}
+	target, err := s.profiles.GetByID(ctx, in.ToProfileID)
+	if err != nil {
+		return entity.Rating{}, ErrNotFound
+	}
+	role := entity.RolePassenger
+	if target.Role == entity.RoleDriver {
+		role = entity.RoleDriver
+	}
+	tags, ok := entity.ValidRatingTags(role, in.Stars, in.Tags)
+	if !ok {
+		return entity.Rating{}, ErrBadRating
+	}
+	r, err := s.ratings.Rate(ctx, entity.Rating{ID: s.newID(), FromProfileID: from.ID, ToProfileID: target.ID, Stars: in.Stars, Comment: in.Comment, Tags: tags})
+	if err == nil && s.notifier != nil {
+		text := fmt.Sprintf("⭐ %s sizga %d yulduz qöydi", from.FirstName, in.Stars)
+		if strings.HasPrefix(target.LanguageCode, "ru") {
+			text = fmt.Sprintf("⭐ %s поставил(а) вам %d ★", from.FirstName, in.Stars)
+		}
+		if in.Comment != "" {
+			text += "\n«" + in.Comment + "»"
+		}
+		s.notifier.Push(ctx, target.ID, entity.NotifyRating, text, "/profile")
+	}
+	return r, err
 }
 
 // InRegion lists free drivers for a passenger (phone included — they call directly).

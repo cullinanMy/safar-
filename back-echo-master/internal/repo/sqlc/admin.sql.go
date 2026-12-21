@@ -72,7 +72,11 @@ SELECT
        WHERE a.until > $1::timestamptz AND p.role = 'driver' AND p.blocked_at IS NULL)::bigint AS free_now,
     (SELECT COUNT(*) FROM availability_log l1 WHERE l1.created_at >= $2::timestamptz)::bigint AS marks_recent,
     (SELECT COUNT(DISTINCT l2.profile_id) FROM availability_log l2 WHERE l2.created_at >= $2::timestamptz)::bigint AS drivers_recent,
-    (SELECT COUNT(*) FROM availability_log)::bigint AS marks_total
+    (SELECT COUNT(*) FROM availability_log)::bigint AS marks_total,
+    (SELECT COUNT(*) FROM availability_outcomes o1 WHERE o1.outcome = 'found_safar' AND o1.created_at >= $2::timestamptz)::bigint AS found_safar_recent,
+    (SELECT COUNT(*) FROM availability_outcomes o2 WHERE o2.outcome = 'found_other' AND o2.created_at >= $2::timestamptz)::bigint AS found_other_recent,
+    (SELECT COUNT(*) FROM availability_outcomes o3 WHERE o3.outcome = 'busy' AND o3.created_at >= $2::timestamptz)::bigint AS busy_recent,
+    (SELECT COUNT(*) FROM availability_contacts c1 WHERE c1.created_at >= $2::timestamptz)::bigint AS calls_recent
 `
 
 type AdminAvailabilityStatsParams struct {
@@ -81,10 +85,14 @@ type AdminAvailabilityStatsParams struct {
 }
 
 type AdminAvailabilityStatsRow struct {
-	FreeNow       int64 `json:"free_now"`
-	MarksRecent   int64 `json:"marks_recent"`
-	DriversRecent int64 `json:"drivers_recent"`
-	MarksTotal    int64 `json:"marks_total"`
+	FreeNow          int64 `json:"free_now"`
+	MarksRecent      int64 `json:"marks_recent"`
+	DriversRecent    int64 `json:"drivers_recent"`
+	MarksTotal       int64 `json:"marks_total"`
+	FoundSafarRecent int64 `json:"found_safar_recent"`
+	FoundOtherRecent int64 `json:"found_other_recent"`
+	BusyRecent       int64 `json:"busy_recent"`
+	CallsRecent      int64 `json:"calls_recent"`
 }
 
 func (q *Queries) AdminAvailabilityStats(ctx context.Context, arg AdminAvailabilityStatsParams) (AdminAvailabilityStatsRow, error) {
@@ -95,6 +103,10 @@ func (q *Queries) AdminAvailabilityStats(ctx context.Context, arg AdminAvailabil
 		&i.MarksRecent,
 		&i.DriversRecent,
 		&i.MarksTotal,
+		&i.FoundSafarRecent,
+		&i.FoundOtherRecent,
+		&i.BusyRecent,
+		&i.CallsRecent,
 	)
 	return i, err
 }
@@ -868,31 +880,35 @@ func (q *Queries) AdminResolveReport(ctx context.Context, id uuid.UUID) (int64, 
 }
 
 const adminSearchMisses = `-- name: AdminSearchMisses :many
-SELECT kind, from_region, to_region,
+SELECT kind, from_region, from_district, to_region, to_district,
        COUNT(*)::bigint AS searches,
        COUNT(DISTINCT profile_id)::bigint AS people,
        MAX(created_at)::timestamptz AS last_at,
        (SELECT COUNT(*) FROM search_misses m2
          WHERE m2.kind = m.kind AND m2.from_region = m.from_region AND m2.to_region = m.to_region
+           AND m2.from_district = m.from_district AND m2.to_district = m.to_district
            AND m2.date IS NOT NULL AND m2.date >= CURRENT_DATE)::bigint AS upcoming
 FROM search_misses m
 WHERE created_at >= $1::timestamptz
-GROUP BY kind, from_region, to_region
+GROUP BY kind, from_region, from_district, to_region, to_district
 ORDER BY searches DESC, last_at DESC
 LIMIT 100
 `
 
 type AdminSearchMissesRow struct {
-	Kind       string             `json:"kind"`
-	FromRegion string             `json:"from_region"`
-	ToRegion   string             `json:"to_region"`
-	Searches   int64              `json:"searches"`
-	People     int64              `json:"people"`
-	LastAt     pgtype.Timestamptz `json:"last_at"`
-	Upcoming   int64              `json:"upcoming"`
+	Kind         string             `json:"kind"`
+	FromRegion   string             `json:"from_region"`
+	FromDistrict string             `json:"from_district"`
+	ToRegion     string             `json:"to_region"`
+	ToDistrict   string             `json:"to_district"`
+	Searches     int64              `json:"searches"`
+	People       int64              `json:"people"`
+	LastAt       pgtype.Timestamptz `json:"last_at"`
+	Upcoming     int64              `json:"upcoming"`
 }
 
 // Oxirgi N kundagi natijasiz qidiruvlar yo'nalish bo'yicha
+// Tuman bilan: "Navoiy, Karmana → Navoiy, Uçquduq" ("" — butun viloyat)
 func (q *Queries) AdminSearchMisses(ctx context.Context, since pgtype.Timestamptz) ([]AdminSearchMissesRow, error) {
 	rows, err := q.db.Query(ctx, adminSearchMisses, since)
 	if err != nil {
@@ -905,7 +921,9 @@ func (q *Queries) AdminSearchMisses(ctx context.Context, since pgtype.Timestampt
 		if err := rows.Scan(
 			&i.Kind,
 			&i.FromRegion,
+			&i.FromDistrict,
 			&i.ToRegion,
+			&i.ToDistrict,
 			&i.Searches,
 			&i.People,
 			&i.LastAt,

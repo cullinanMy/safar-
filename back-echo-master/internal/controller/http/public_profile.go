@@ -142,6 +142,11 @@ func registerAdminFreeDrivers(api huma.API, svc *admin.Service) {
 			DriversRecent int64       `json:"drivers_recent" doc:"Distinct drivers in the last N days"`
 			MarksTotal    int64       `json:"marks_total"`
 			ByRegion      []RegionDTO `json:"by_region" doc:"Free right now, per region"`
+			// "Band bo'ldim" javoblari va bo'sh haydovchilarga qo'ng'iroqlar (oxirgi N kun)
+			FoundSafarRecent int64 `json:"found_safar_recent"`
+			FoundOtherRecent int64 `json:"found_other_recent"`
+			BusyRecent       int64 `json:"busy_recent"`
+			CallsRecent      int64 `json:"calls_recent" doc:"Passengers' call taps on free drivers"`
 		}
 	}
 	Register(api, TelegramOperation(huma.Operation{
@@ -153,6 +158,7 @@ func registerAdminFreeDrivers(api huma.API, svc *admin.Service) {
 		}
 		out := &FreeOutput{}
 		out.Body.FreeNow, out.Body.MarksRecent, out.Body.DriversRecent, out.Body.MarksTotal = st.FreeNow, st.MarksRecent, st.DriversRecent, st.MarksTotal
+		out.Body.FoundSafarRecent, out.Body.FoundOtherRecent, out.Body.BusyRecent, out.Body.CallsRecent = st.FoundSafarRecent, st.FoundOtherRecent, st.BusyRecent, st.CallsRecent
 		out.Body.ByRegion = make([]RegionDTO, 0, len(st.ByRegion))
 		for _, x := range st.ByRegion {
 			out.Body.ByRegion = append(out.Body.ByRegion, RegionDTO{Region: x.Region, Total: x.Total})

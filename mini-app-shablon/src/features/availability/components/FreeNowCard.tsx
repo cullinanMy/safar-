@@ -4,21 +4,28 @@ import { CarFront, Check, Users } from 'lucide-react'
 import { type RegionCode, REGIONS } from '@/shared/config'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { showAlert } from '@/shared/lib/telegram'
-import { Button, Chip, ChipRow, Section, Spinner } from '@/shared/ui'
+import { Button, Chip, ChipRow, Section, Sheet, Spinner } from '@/shared/ui'
 import { formatDate } from '@/shared/utils'
-import { useAvailabilityActions, useMyAvailability } from '../api/availability'
+import { type FreeOutcome, useAvailabilityActions, useMyAvailability } from '../api/availability'
 import s from './FreeNowCard.module.css'
 
 const HOURS = [2, 4, 8, 24]
 
+interface Props {
+  defaultRegion?: RegionCode | ''
+  /** «Safar orqali topdim» deyilganda — «Kim bilan ketdingiz?» baholaşni oçiş uçun */
+  onFoundSafar?: () => void
+}
+
 /** Haydovchi bosh sahifasi: "Hozir bo'shman" — hudud, joylar, muddat. Yo'nalish so'ralmaydi. */
-export function FreeNowCard({ defaultRegion = '' }: { defaultRegion?: RegionCode | '' }) {
+export function FreeNowCard({ defaultRegion = '', onFoundSafar }: Props) {
   const { t } = useTranslation()
   const haptic = useHaptic()
   const errorText = useErrorMessage()
   const mine = useMyAvailability()
-  const { set, clear } = useAvailabilityActions()
+  const { set, close } = useAvailabilityActions()
   const [open, setOpen] = useState(false)
+  const [asking, setAsking] = useState(false)
   const [region, setRegion] = useState<RegionCode | ''>(defaultRegion)
   const [seats, setSeats] = useState(4)
   const [hours, setHours] = useState(4)
@@ -40,14 +47,39 @@ export function FreeNowCard({ defaultRegion = '' }: { defaultRegion?: RegionCode
         <Button
           block
           variant="secondary"
-          loading={clear.isPending}
           onClick={() => {
             haptic.impact('light')
-            clear.mutate(undefined, { onError: (e) => void showAlert(errorText(e)) })
+            setAsking(true)
           }}
         >
           {t('free.busy')}
         </Button>
+        <Sheet open={asking} onClose={() => setAsking(false)} title={t('free.outcomeTitle')}>
+          <p className={s.lead}>{t('free.outcomeLead')}</p>
+          <div className={s.outcomes}>
+            {(['found_safar', 'found_other', 'busy'] as FreeOutcome[]).map((o) => (
+              <Button
+                key={o}
+                block
+                variant={o === 'found_safar' ? 'primary' : 'secondary'}
+                loading={close.isPending && close.variables === o}
+                disabled={close.isPending}
+                onClick={() => {
+                  haptic.selection()
+                  close.mutate(o, {
+                    onSuccess: () => {
+                      setAsking(false)
+                      if (o === 'found_safar') onFoundSafar?.()
+                    },
+                    onError: (e) => void showAlert(errorText(e)),
+                  })
+                }}
+              >
+                {t(`free.outcome_${o}`)}
+              </Button>
+            ))}
+          </div>
+        </Sheet>
       </Section>
     )
   }

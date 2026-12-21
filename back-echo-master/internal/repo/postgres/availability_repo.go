@@ -84,3 +84,31 @@ func (r *AvailabilityRepository) DeleteExpired(ctx context.Context, before time.
 func (r *AvailabilityRepository) Log(ctx context.Context, profileID uuid.UUID, region string, hours int) error {
 	return r.queries.LogAvailability(ctx, sqlc.LogAvailabilityParams{ProfileID: profileID, Region: region, Hours: int32(hours)})
 }
+
+func (r *AvailabilityRepository) RecordContact(ctx context.Context, driverID, viewerID uuid.UUID) error {
+	return r.queries.UpsertAvailabilityContact(ctx, sqlc.UpsertAvailabilityContactParams{DriverID: driverID, ViewerID: viewerID})
+}
+
+func (r *AvailabilityRepository) LogOutcome(ctx context.Context, profileID uuid.UUID, region, outcome string) error {
+	return r.queries.LogAvailabilityOutcome(ctx, sqlc.LogAvailabilityOutcomeParams{ProfileID: profileID, Region: region, Outcome: outcome})
+}
+
+func (r *AvailabilityRepository) Counterparts(ctx context.Context, driverID uuid.UUID, since time.Time) ([]entity.Counterpart, error) {
+	rows, err := r.queries.AvailabilityCounterparts(ctx, sqlc.AvailabilityCounterpartsParams{DriverID: driverID, Since: timestamptz(since)})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]entity.Counterpart, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, entity.Counterpart{ProfileID: row.ProfileID, FirstName: row.FirstName, CarBrand: row.CarBrand, CarModel: row.CarModel, Role: entity.Role(row.Role)})
+	}
+	return out, nil
+}
+
+func (r *AvailabilityRepository) Related(ctx context.Context, a, b uuid.UUID, since time.Time) (bool, error) {
+	return r.queries.AvailabilityRelated(ctx, sqlc.AvailabilityRelatedParams{A: a, B: b, Since: timestamptz(since)})
+}
+
+func (r *AvailabilityRepository) RatedSince(ctx context.Context, from, to uuid.UUID, since time.Time) (bool, error) {
+	return r.queries.RatedWithoutListingSince(ctx, sqlc.RatedWithoutListingSinceParams{FromProfileID: from, ToProfileID: to, Since: timestamptz(since)})
+}

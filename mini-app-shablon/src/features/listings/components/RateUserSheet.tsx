@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Car, UserRound } from 'lucide-react'
+import { useFreeCounterparts, useFreeRate } from '@/features/availability'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { Button, Chip, IconCircle, Sheet, Spinner, Stars } from '@/shared/ui'
 import { useCounterparts, useRateUser } from '../api/listings.queries'
@@ -10,7 +11,10 @@ import type { Counterpart, Listing } from '../model/types'
 import s from './RateUserSheet.module.css'
 
 interface Props {
-  listing: Listing
+  /** Eʼlon böyiça safar. Bölmasa — «Hozir böşman» orqali (free) */
+  listing?: Listing
+  /** «Hozir böşman»: haydovçiga qönğiroq qilgan yölovçilardan tanlaş */
+  free?: boolean
   open: boolean
   /** Baholandi yoki o'tkazib yuborildi */
   onClose: () => void
@@ -20,12 +24,16 @@ interface Props {
  * "Kim bilan ketdingiz?" — Safar orqali topilgach, telefon qilgan/yozganlar
  * ro'yxatidan odamni tanlab 1–5 yulduz qo'yish. Hamkasb topilmasa ko'rinmaydi.
  */
-export function RateUserSheet({ listing, open, onClose }: Props) {
+export function RateUserSheet({ listing, free = false, open, onClose }: Props) {
   const { t } = useTranslation()
   const haptic = useHaptic()
   const errorText = useErrorMessage()
-  const people = useCounterparts(listing.id, open)
-  const rate = useRateUser()
+  const listingPeople = useCounterparts(listing?.id ?? '', open && !free && Boolean(listing))
+  const freePeople = useFreeCounterparts(open && free)
+  const people = free ? freePeople : listingPeople
+  const listingRate = useRateUser()
+  const freeRate = useFreeRate()
+  const rate = free ? freeRate : listingRate
   const [who, setWho] = useState<Counterpart | null>(null)
   const [stars, setStars] = useState(0)
   const [tags, setTags] = useState<RatingTag[]>([])
@@ -40,7 +48,9 @@ export function RateUserSheet({ listing, open, onClose }: Props) {
 
   const submit = () => {
     if (!who || !stars) return
-    rate.mutate({ to_profile_id: who.profile_id, listing_id: listing.id, stars, tags }, { onSuccess: () => haptic.success(), onError: () => haptic.error() })
+    const done = { onSuccess: () => haptic.success(), onError: () => haptic.error() }
+    if (free) freeRate.mutate({ to_profile_id: who.profile_id, stars, tags }, done)
+    else if (listing) listingRate.mutate({ to_profile_id: who.profile_id, listing_id: listing.id, stars, tags }, done)
   }
 
   const items = people.data ?? []
@@ -49,7 +59,8 @@ export function RateUserSheet({ listing, open, onClose }: Props) {
   useEffect(() => {
     if (nobody) onClose()
   }, [nobody, onClose])
-  const isOffer = listing.kind === 'offer'
+  // «Hozir böşman» — haydovçi özi, baholanayotganlar yölovçilar (haydovçi eʼloni kabi)
+  const isOffer = free || listing?.kind === 'offer'
   // baholanayotgan odam: haydovchi e'lonida — yo'lovchi, yo'lovchi buyurtmasida — haydovchi
   const targetRole = isOffer ? 'passenger' : 'driver'
   const options = stars ? tagsFor(targetRole, stars) : []

@@ -1,14 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Car, CarTaxiFront, ChevronRight, CircleHelp, ClipboardList, Megaphone, Search, UserRound, type LucideIcon } from 'lucide-react'
-import {
-  DateField,
-  ListingCard,
-  RouteFields,
-  useListingSearch,
-  useListingSearchStore,
-} from '@/features/listings'
+import { DateField, ListingCard, RateUserSheet, RouteFields, useListingSearch, useListingSearchStore } from '@/features/listings'
 import { FreeNowCard } from '@/features/availability'
 import { NotificationBell } from '@/features/notifications'
 import { useMeQuery } from '@/features/profile'
@@ -50,6 +44,8 @@ export default function HomePage() {
   const { isTelegram } = useTelegram()
   const me = useMeQuery()
   const isDriver = me.data?.role === 'driver'
+  // «Band böldim» → «Safar orqali topdim» → kim bilan ketganini baholaş
+  const [rateFree, setRateFree] = useState(false)
   const lookFor = isDriver ? 'request' : 'offer'
 
   const from = useListingSearchStore((st) => st.from)
@@ -132,14 +128,11 @@ export default function HomePage() {
         {t('home.search')}
       </Button>
 
-      {isDriver && me.data?.onboarded && <FreeNowCard defaultRegion={from} />}
+      {isDriver && me.data?.onboarded && <FreeNowCard defaultRegion={from} onFoundSafar={() => setRateFree(true)} />}
+      <RateUserSheet free open={rateFree} onClose={() => setRateFree(false)} />
 
       <div className={s.actions}>
-        <QuickAction
-          icon={isDriver ? Megaphone : CarTaxiFront}
-          label={isDriver ? t('home.post') : t('home.order')}
-          to={orderTo}
-        />
+        <QuickAction icon={isDriver ? Megaphone : CarTaxiFront} label={isDriver ? t('home.post') : t('home.order')} to={orderTo} />
         <QuickAction icon={ClipboardList} label={t('home.myListings')} to={paths.myListings} />
         <QuickAction icon={UserRound} label={t('home.profile')} to={paths.profile} />
       </div>

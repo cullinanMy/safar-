@@ -160,6 +160,7 @@ func (r *AdminRepository) SearchMisses(ctx context.Context, since time.Time) ([]
 	for _, row := range rows {
 		out = append(out, entity.SearchMiss{
 			Kind: entity.ListingKind(row.Kind), FromRegion: row.FromRegion, ToRegion: row.ToRegion,
+			FromDistrict: row.FromDistrict, ToDistrict: row.ToDistrict,
 			Searches: row.Searches, People: row.People, Upcoming: row.Upcoming, LastAt: row.LastAt.Time,
 		})
 	}
@@ -306,7 +307,8 @@ func (r *AdminRepository) FreeDrivers(ctx context.Context, now, since time.Time)
 	if err != nil {
 		return entity.FreeDriverStats{}, err
 	}
-	st := entity.FreeDriverStats{FreeNow: row.FreeNow, MarksRecent: row.MarksRecent, DriversRecent: row.DriversRecent, MarksTotal: row.MarksTotal, ByRegion: make([]entity.RegionCount, 0, len(regions))}
+	st := entity.FreeDriverStats{FreeNow: row.FreeNow, MarksRecent: row.MarksRecent, DriversRecent: row.DriversRecent, MarksTotal: row.MarksTotal, ByRegion: make([]entity.RegionCount, 0, len(regions)),
+		FoundSafarRecent: row.FoundSafarRecent, FoundOtherRecent: row.FoundOtherRecent, BusyRecent: row.BusyRecent, CallsRecent: row.CallsRecent}
 	for _, x := range regions {
 		st.ByRegion = append(st.ByRegion, entity.RegionCount{Region: x.Region, Total: x.Total})
 	}

@@ -36,6 +36,8 @@ type Store struct {
 	shares    []share
 	views     []view
 	availLog  []availMark
+	availCont []availContact
+	availOut  []availOutcome
 	inbox     []entity.SupportMessage
 	seq       int64
 }

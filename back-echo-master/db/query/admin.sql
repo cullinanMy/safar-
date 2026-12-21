@@ -139,16 +139,18 @@ WHERE (sqlc.arg('rating')::int = 0 OR f.rating = sqlc.arg('rating')::int);
 
 -- name: AdminSearchMisses :many
 -- Oxirgi N kundagi natijasiz qidiruvlar yo'nalish bo'yicha
-SELECT kind, from_region, to_region,
+-- Tuman bilan: "Navoiy, Karmana → Navoiy, Uçquduq" ("" — butun viloyat)
+SELECT kind, from_region, from_district, to_region, to_district,
        COUNT(*)::bigint AS searches,
        COUNT(DISTINCT profile_id)::bigint AS people,
        MAX(created_at)::timestamptz AS last_at,
        (SELECT COUNT(*) FROM search_misses m2
          WHERE m2.kind = m.kind AND m2.from_region = m.from_region AND m2.to_region = m.to_region
+           AND m2.from_district = m.from_district AND m2.to_district = m.to_district
            AND m2.date IS NOT NULL AND m2.date >= CURRENT_DATE)::bigint AS upcoming
 FROM search_misses m
 WHERE created_at >= sqlc.arg('since')::timestamptz
-GROUP BY kind, from_region, to_region
+GROUP BY kind, from_region, from_district, to_region, to_district
 ORDER BY searches DESC, last_at DESC
 LIMIT 100;
 
@@ -249,7 +251,11 @@ SELECT
        WHERE a.until > sqlc.arg('now')::timestamptz AND p.role = 'driver' AND p.blocked_at IS NULL)::bigint AS free_now,
     (SELECT COUNT(*) FROM availability_log l1 WHERE l1.created_at >= sqlc.arg('since')::timestamptz)::bigint AS marks_recent,
     (SELECT COUNT(DISTINCT l2.profile_id) FROM availability_log l2 WHERE l2.created_at >= sqlc.arg('since')::timestamptz)::bigint AS drivers_recent,
-    (SELECT COUNT(*) FROM availability_log)::bigint AS marks_total;
+    (SELECT COUNT(*) FROM availability_log)::bigint AS marks_total,
+    (SELECT COUNT(*) FROM availability_outcomes o1 WHERE o1.outcome = 'found_safar' AND o1.created_at >= sqlc.arg('since')::timestamptz)::bigint AS found_safar_recent,
+    (SELECT COUNT(*) FROM availability_outcomes o2 WHERE o2.outcome = 'found_other' AND o2.created_at >= sqlc.arg('since')::timestamptz)::bigint AS found_other_recent,
+    (SELECT COUNT(*) FROM availability_outcomes o3 WHERE o3.outcome = 'busy' AND o3.created_at >= sqlc.arg('since')::timestamptz)::bigint AS busy_recent,
+    (SELECT COUNT(*) FROM availability_contacts c1 WHERE c1.created_at >= sqlc.arg('since')::timestamptz)::bigint AS calls_recent;
 
 -- name: AdminAvailabilityByRegion :many
 SELECT a.region, COUNT(*)::bigint AS total

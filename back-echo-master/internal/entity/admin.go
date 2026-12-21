@@ -78,6 +78,11 @@ type FreeDriverStats struct {
 	DriversRecent int64 // distinct drivers since the requested moment
 	MarksTotal    int64
 	ByRegion      []RegionCount // free right now, per region
+	// "Band bo'ldim" answers since the requested moment, and passengers' calls to free drivers
+	FoundSafarRecent int64
+	FoundOtherRecent int64
+	BusyRecent       int64
+	CallsRecent      int64
 }
 
 type RegionCount struct {
@@ -148,8 +153,11 @@ type SearchMiss struct {
 	Kind       ListingKind
 	FromRegion string
 	ToRegion   string
-	Searches   int64
-	People     int64
+	// Tuman kodlari; "" — butun viloyat
+	FromDistrict string
+	ToDistrict   string
+	Searches     int64
+	People       int64
 	// Upcoming: misses whose searched date is today or later (still actionable).
 	Upcoming int64
 	LastAt   time.Time

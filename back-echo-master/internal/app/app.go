@@ -160,7 +160,8 @@ func New(ctx context.Context, cfg config.Config) (*Application, error) {
 	if cfg.Telegram.NotificationsEnabled() {
 		availMessenger = bot
 	}
-	availSvc := availability.NewService(repopostgres.NewAvailabilityRepository(queries), availMessenger, cfg.Telegram.WebAppURL, logger).WithNotifier(bell)
+	availSvc := availability.NewService(repopostgres.NewAvailabilityRepository(queries), availMessenger, cfg.Telegram.WebAppURL, logger).WithNotifier(bell).
+		WithRatings(repopostgres.NewTripRepository(queries), profileRepo)
 	listingHooks = append(listingHooks, availSvc)
 
 	// Haydovchini tasdiqlash: hujjatlar bot orqali, qaror admin panelda

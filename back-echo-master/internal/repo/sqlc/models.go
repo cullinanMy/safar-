@@ -26,11 +26,25 @@ type AuthSession struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type AvailabilityContact struct {
+	DriverID  uuid.UUID          `json:"driver_id"`
+	ViewerID  uuid.UUID          `json:"viewer_id"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type AvailabilityLog struct {
 	ID        int64              `json:"id"`
 	ProfileID uuid.UUID          `json:"profile_id"`
 	Region    string             `json:"region"`
 	Hours     int32              `json:"hours"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
+type AvailabilityOutcome struct {
+	ID        int64              `json:"id"`
+	ProfileID uuid.UUID          `json:"profile_id"`
+	Region    string             `json:"region"`
+	Outcome   string             `json:"outcome"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 

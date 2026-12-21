@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
 
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/entity"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/availability"
@@ -110,6 +111,110 @@ func registerAvailability(api huma.API, svc *availability.Service) {
 		}
 		if err := svc.Clear(ctx, p); err != nil {
 			return nil, huma.Error500InternalServerError("failed to clear")
+		}
+		return nil, nil
+	})
+
+	type CloseInput struct {
+		Body struct {
+			Outcome string `json:"outcome" enum:"found_safar,found_other,busy" doc:"found_safar — Safar orqali yo'lovchi topdi, found_other — boshqa joydan, busy — shunchaki band"`
+		}
+	}
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "availability-close", Method: stdhttp.MethodPost, Path: "/me/availability/close",
+		Summary: "I am busy now — with the answer \"did you find a passenger?\"", Tags: tags, DefaultStatus: stdhttp.StatusNoContent,
+	}), func(ctx context.Context, in *CloseInput) (*struct{}, error) {
+		p, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		switch err := svc.Close(ctx, p, availability.Outcome(in.Body.Outcome)); {
+		case errors.Is(err, availability.ErrBadOutcome):
+			return nil, huma.Error422UnprocessableEntity(codeValidation)
+		case err != nil:
+			return nil, huma.Error500InternalServerError("failed to clear")
+		}
+		return nil, nil
+	})
+
+	type FreeContactInput struct {
+		ID string `path:"id" format:"uuid" doc:"The free driver's profile id"`
+	}
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "available-driver-contact", Method: stdhttp.MethodPost, Path: "/available-drivers/{id}/contact",
+		Summary: "A passenger tapped call on a free driver", Tags: tags, DefaultStatus: stdhttp.StatusNoContent,
+	}), func(ctx context.Context, in *FreeContactInput) (*struct{}, error) {
+		p, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		id, err := uuid.Parse(in.ID)
+		if err != nil {
+			return nil, huma.Error404NotFound(codeNotFound)
+		}
+		if err := svc.RecordContact(ctx, p, id); err != nil {
+			return nil, huma.Error500InternalServerError("failed to save")
+		}
+		return nil, nil
+	})
+
+	type FreeCounterpartsOutput struct {
+		Body struct {
+			Items []counterpartDTO `json:"items"`
+		}
+	}
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "availability-counterparts", Method: stdhttp.MethodGet, Path: "/me/availability/counterparts",
+		Summary: "Passengers who called me while I was free (last 24h) — \"who did you go with?\"", Tags: tags,
+	}), func(ctx context.Context, _ *struct{}) (*FreeCounterpartsOutput, error) {
+		p, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		items, err := svc.Counterparts(ctx, p)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("failed to load")
+		}
+		out := &FreeCounterpartsOutput{}
+		out.Body.Items = make([]counterpartDTO, 0, len(items))
+		for _, c := range items {
+			out.Body.Items = append(out.Body.Items, counterpartDTO{ProfileID: c.ProfileID.String(), FirstName: c.FirstName, CarBrand: c.CarBrand, CarModel: c.CarModel, Role: string(c.Role)})
+		}
+		return out, nil
+	})
+
+	type FreeRateInput struct {
+		Body struct {
+			ToProfileID string   `json:"to_profile_id" format:"uuid"`
+			Stars       int      `json:"stars" minimum:"1" maximum:"5"`
+			Comment     string   `json:"comment,omitempty" maxLength:"500"`
+			Tags        []string `json:"tags,omitempty" maxItems:"10"`
+		}
+	}
+	Register(api, TelegramOperation(huma.Operation{
+		OperationID: "availability-rate", Method: stdhttp.MethodPost, Path: "/me/availability/rate",
+		Summary: "Rate the person you went with through \"Hozir bo'shman\" (no listing)", Tags: tags, DefaultStatus: stdhttp.StatusNoContent,
+	}), func(ctx context.Context, in *FreeRateInput) (*struct{}, error) {
+		p, err := currentProfile(ctx)
+		if err != nil {
+			return nil, err
+		}
+		to, err := uuid.Parse(in.Body.ToProfileID)
+		if err != nil {
+			return nil, huma.Error404NotFound(codeNotFound)
+		}
+		_, err = svc.Rate(ctx, p, availability.RateInput{ToProfileID: to, Stars: in.Body.Stars, Comment: in.Body.Comment, Tags: in.Body.Tags})
+		switch {
+		case errors.Is(err, availability.ErrNotFound):
+			return nil, huma.Error404NotFound(codeNotFound)
+		case errors.Is(err, availability.ErrSelfRating):
+			return nil, huma.Error422UnprocessableEntity(codeSelfRating)
+		case errors.Is(err, availability.ErrUnrelated), errors.Is(err, availability.ErrAlreadyRated):
+			return nil, huma.Error422UnprocessableEntity(codeUnrelated)
+		case errors.Is(err, availability.ErrBadRating):
+			return nil, huma.Error422UnprocessableEntity(codeValidation)
+		case err != nil:
+			return nil, huma.Error500InternalServerError("failed to save rating")
 		}
 		return nil, nil
 	})

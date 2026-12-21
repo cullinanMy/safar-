@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchX } from 'lucide-react'
+import { districtName } from '@/features/listings'
 import { useErrorMessage, useHaptic } from '@/shared/hooks'
 import { Chip, ChipRow, EmptyState, ErrorState, Section, Spinner } from '@/shared/ui'
 import { formatDate, formatNumber } from '@/shared/utils'
@@ -9,12 +10,14 @@ import s from './admin.module.css'
 
 /** Natijasiz qidiruvlar: qaysi yo'nalishda odam izlagan-u, e'lon bo'lmagan. */
 export function DemandTab() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const haptic = useHaptic()
   const errorText = useErrorMessage()
   const [days, setDays] = useState(7)
   const misses = useSearchMisses(days)
   const region = (code: string) => t(`regions.${code}` as 'regions.toshkent_sh', { defaultValue: code })
+  // "Navoiy, Uçquduq tumani"; tuman tanlanmagan bölsa — "Navoiy (butun viloyat)"
+  const place = (r: string, d: string) => (d ? `${region(r)}, ${districtName(d, i18n.language) || d}` : `${region(r)} ${t('admin.demand.wholeRegion')}`)
 
   return (
     <div className={s.stack}>
@@ -43,10 +46,12 @@ export function DemandTab() {
         <EmptyState message={t('admin.demand.empty')} />
       ) : (
         misses.data.map((m) => (
-          <div key={`${m.kind}-${m.from_region}-${m.to_region}`} className={s.row}>
+          <div key={`${m.kind}-${m.from_region}-${m.from_district}-${m.to_region}-${m.to_district}`} className={s.row}>
             <div className={s.rowHead}>
-              <span className={s.name}>
-                {region(m.from_region)} → {region(m.to_region)}
+              {/* Tuman nomlari uzun — ikki qatorda, kesilmasin */}
+              <span className={s.demandRoute}>
+                <span>{place(m.from_region, m.from_district)}</span>
+                <span>→ {place(m.to_region, m.to_district)}</span>
               </span>
               <span className={s.badge}>{m.kind === 'offer' ? t('admin.demand.needDrivers') : t('admin.demand.needPassengers')}</span>
             </div>

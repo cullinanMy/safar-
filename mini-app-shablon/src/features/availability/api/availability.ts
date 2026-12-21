@@ -27,8 +27,21 @@ export interface AvailableDriver {
   until: string
 }
 
+/** «Band böldim» javobi: Safar orqali topdi / boşqa joydan / şunçaki band */
+export type FreeOutcome = 'found_safar' | 'found_other' | 'busy'
+
+/** «Kim bilan ketdingiz?» — böş haydovçiga qönğiroq qilgan odam */
+export interface FreeCounterpart {
+  profile_id: string
+  first_name: string
+  car_brand: string
+  car_model: string
+  role: '' | 'driver' | 'passenger'
+}
+
 export const availabilityKeys = {
   mine: ['availability', 'mine'] as const,
+  counterparts: ['availability', 'counterparts'] as const,
   region: (region: string) => ['availability', 'region', region] as const,
 }
 
@@ -38,6 +51,17 @@ export const availabilityApi = {
     (await api.post<{ active: boolean; item?: Availability }>('/me/availability', dto)).data,
   clear: async () => {
     await api.delete('/me/availability')
+  },
+  close: async (outcome: FreeOutcome) => {
+    await api.post('/me/availability/close', { outcome })
+  },
+  /** Yölovçi böş haydovçiga qönğiroq tugmasini bosdi */
+  contact: async (driverId: string) => {
+    await api.post(`/available-drivers/${driverId}/contact`)
+  },
+  counterparts: async (signal?: AbortSignal) => (await api.get<{ items: FreeCounterpart[] }>('/me/availability/counterparts', { signal })).data.items,
+  rate: async (dto: { to_profile_id: string; stars: number; tags?: string[]; comment?: string }) => {
+    await api.post('/me/availability/rate', dto)
   },
   inRegion: async (region: string, signal?: AbortSignal) =>
     (await api.get<{ items: AvailableDriver[] }>('/available-drivers', { params: { region }, signal })).data.items,
@@ -62,5 +86,12 @@ export function useAvailabilityActions() {
   return {
     set: useMutation({ mutationFn: availabilityApi.set, onSuccess: refresh }),
     clear: useMutation({ mutationFn: availabilityApi.clear, onSuccess: refresh }),
+    close: useMutation({ mutationFn: availabilityApi.close, onSuccess: refresh }),
   }
 }
+
+/** «Kim bilan ketdingiz?» — böş turganda qönğiroq qilganlar (oxirgi sutka) */
+export const useFreeCounterparts = (enabled: boolean) =>
+  useQuery({ queryKey: availabilityKeys.counterparts, queryFn: ({ signal }) => availabilityApi.counterparts(signal), enabled, staleTime: 0 })
+
+export const useFreeRate = () => useMutation({ mutationFn: availabilityApi.rate })

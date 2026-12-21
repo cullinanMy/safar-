@@ -4,6 +4,7 @@ export { listingsKeys, listingsQueries, useListingSearch } from './api/listings.
 export { RouteFields } from './components/RouteFields'
 export { DateField } from './components/DateField'
 export { ListingCard } from './components/ListingCard'
+export { RateUserSheet } from './components/RateUserSheet'
 export { AudienceView } from './components/AudienceView'
 export { useListingSearchStore } from './model/listings.store'
 export { districtLabel, districtName, districtsOf } from './model/districts'

@@ -97,3 +97,53 @@ func TestAvailability(t *testing.T) {
 		t.Fatal("cleared")
 	}
 }
+
+func TestCloseContactsAndRating(t *testing.T) {
+	ctx := context.Background()
+	store := memory.NewStore()
+	svc := NewService(store.Availability(), &fakeBot{}, "https://safar.test", zerolog.Nop()).WithRatings(store.Trips(), store.Profiles())
+	driver := person(t, store, 1, entity.RoleDriver)
+	passenger := person(t, store, 2, entity.RolePassenger)
+	stranger := person(t, store, 3, entity.RolePassenger)
+
+	if _, err := svc.Set(ctx, driver, SetInput{Region: "samarqand", Seats: 3, Hours: 2}); err != nil {
+		t.Fatal(err)
+	}
+	// yo'lovchi bo'sh haydovchiga qo'ng'iroq qildi (o'ziga bosgani yozilmaydi)
+	if err := svc.RecordContact(ctx, passenger, driver.ID); err != nil {
+		t.Fatal(err)
+	}
+	_ = svc.RecordContact(ctx, driver, driver.ID)
+	cps, err := svc.Counterparts(ctx, driver)
+	if err != nil || len(cps) != 1 || cps[0].ProfileID != passenger.ID {
+		t.Fatalf("counterparts: %+v %v", cps, err)
+	}
+
+	if err := svc.Close(ctx, driver, "maybe"); !errors.Is(err, ErrBadOutcome) {
+		t.Fatalf("bad outcome: %v", err)
+	}
+	if err := svc.Close(ctx, driver, OutcomeFoundSafar); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := svc.Mine(ctx, driver); ok {
+		t.Fatal("mark must be cleared")
+	}
+
+	// baholash: faqat bog'langanlar, kuniga bir marta
+	if _, err := svc.Rate(ctx, driver, RateInput{ToProfileID: stranger.ID, Stars: 5}); !errors.Is(err, ErrUnrelated) {
+		t.Fatalf("stranger: %v", err)
+	}
+	if _, err := svc.Rate(ctx, driver, RateInput{ToProfileID: driver.ID, Stars: 5}); !errors.Is(err, ErrSelfRating) {
+		t.Fatalf("self: %v", err)
+	}
+	if _, err := svc.Rate(ctx, driver, RateInput{ToProfileID: passenger.ID, Stars: 5}); err != nil {
+		t.Fatalf("rate: %v", err)
+	}
+	if _, err := svc.Rate(ctx, driver, RateInput{ToProfileID: passenger.ID, Stars: 4}); !errors.Is(err, ErrAlreadyRated) {
+		t.Fatalf("second rating the same day: %v", err)
+	}
+	// yo'lovchi ham haydovchini baholay oladi
+	if _, err := svc.Rate(ctx, passenger, RateInput{ToProfileID: driver.ID, Stars: 5}); err != nil {
+		t.Fatalf("passenger rates driver: %v", err)
+	}
+}

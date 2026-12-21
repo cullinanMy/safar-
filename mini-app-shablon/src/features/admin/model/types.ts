@@ -135,6 +135,9 @@ export interface SearchMiss {
   kind: 'offer' | 'request'
   from_region: string
   to_region: string
+  /** Tuman kodi; '' — butun viloyat */
+  from_district: string
+  to_district: string
   searches: number
   people: number
   upcoming: number
@@ -176,6 +179,11 @@ export interface AdminFreeDrivers {
   drivers_recent: number
   marks_total: number
   by_region: { region: string; total: number }[]
+  /** «Band böldim» javoblari va böş haydovçilarga qönğiroqlar (oxirgi N kun) */
+  found_safar_recent: number
+  found_other_recent: number
+  busy_recent: number
+  calls_recent: number
 }
 
 /** Admin panel "Xabarlar": botga yozgan odam (bitta suhbat) */

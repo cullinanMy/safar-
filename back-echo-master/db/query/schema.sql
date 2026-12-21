@@ -350,3 +350,20 @@ CREATE TABLE "listing_views" (
   "views" integer NOT NULL DEFAULT 1,
   PRIMARY KEY ("listing_id", "viewer_id")
 );
+
+-- «Hozir böşman»: yölovçi böş haydovçiga qönğiroq qildi
+CREATE TABLE "availability_contacts" (
+  "driver_id" uuid NOT NULL REFERENCES "profiles" ("id") ON DELETE CASCADE,
+  "viewer_id" uuid NOT NULL REFERENCES "profiles" ("id") ON DELETE CASCADE,
+  "created_at" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY ("driver_id", "viewer_id")
+);
+-- «Band böldim»: found_safar | found_other | busy
+CREATE TABLE "availability_outcomes" (
+  "id" bigserial PRIMARY KEY,
+  "profile_id" uuid NOT NULL REFERENCES "profiles" ("id") ON DELETE CASCADE,
+  "region" text NOT NULL DEFAULT '',
+  "outcome" text NOT NULL,
+  "created_at" timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX "availability_outcomes_created_idx" ON "availability_outcomes" ("created_at");

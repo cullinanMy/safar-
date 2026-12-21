@@ -96,3 +96,74 @@ func (r *AvailabilityRepository) Log(_ context.Context, profileID uuid.UUID, reg
 	r.s.availLog = append(r.s.availLog, availMark{profileID, region, time.Now()})
 	return nil
 }
+
+type availContact struct {
+	driverID, viewerID uuid.UUID
+	at                 time.Time
+}
+
+type availOutcome struct {
+	profileID       uuid.UUID
+	region, outcome string
+	at              time.Time
+}
+
+func (r *AvailabilityRepository) RecordContact(_ context.Context, driverID, viewerID uuid.UUID) error {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	for i, c := range r.s.availCont {
+		if c.driverID == driverID && c.viewerID == viewerID {
+			r.s.availCont[i].at = time.Now()
+			return nil
+		}
+	}
+	r.s.availCont = append(r.s.availCont, availContact{driverID, viewerID, time.Now()})
+	return nil
+}
+
+func (r *AvailabilityRepository) LogOutcome(_ context.Context, profileID uuid.UUID, region, outcome string) error {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	r.s.availOut = append(r.s.availOut, availOutcome{profileID, region, outcome, time.Now()})
+	return nil
+}
+
+func (r *AvailabilityRepository) Counterparts(_ context.Context, driverID uuid.UUID, since time.Time) ([]entity.Counterpart, error) {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	out := []entity.Counterpart{}
+	for i := len(r.s.availCont) - 1; i >= 0; i-- {
+		c := r.s.availCont[i]
+		if c.driverID != driverID || c.at.Before(since) {
+			continue
+		}
+		p := r.s.profiles[c.viewerID]
+		if p.Blocked() {
+			continue
+		}
+		out = append(out, entity.Counterpart{ProfileID: p.ID, FirstName: p.FirstName, CarBrand: p.CarBrand, CarModel: p.CarModel, Role: p.Role})
+	}
+	return out, nil
+}
+
+func (r *AvailabilityRepository) Related(_ context.Context, a, b uuid.UUID, since time.Time) (bool, error) {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	for _, c := range r.s.availCont {
+		if ((c.driverID == a && c.viewerID == b) || (c.driverID == b && c.viewerID == a)) && !c.at.Before(since) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (r *AvailabilityRepository) RatedSince(_ context.Context, from, to uuid.UUID, since time.Time) (bool, error) {
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	for _, x := range r.s.ratings {
+		if x.FromProfileID == from && x.ToProfileID == to && x.ListingID == nil && !x.CreatedAt.Before(since) {
+			return true, nil
+		}
+	}
+	return false, nil
+}

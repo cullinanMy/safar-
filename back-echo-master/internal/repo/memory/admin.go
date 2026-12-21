@@ -240,12 +240,12 @@ func (r *AdminRepository) CloseListing(_ context.Context, id uuid.UUID) (bool, e
 func (r *AdminRepository) SearchMisses(_ context.Context, since time.Time) ([]entity.SearchMiss, error) {
 	r.s.mu.Lock()
 	defer r.s.mu.Unlock()
-	type key struct{ k, f, t string }
+	type key struct{ k, f, fd, t, td string }
 	agg := map[key]*entity.SearchMiss{}
 	for _, m := range r.s.misses {
-		k := key{string(m.Kind), m.FromRegion, m.ToRegion}
+		k := key{string(m.Kind), m.FromRegion, m.FromDistrict, m.ToRegion, m.ToDistrict}
 		if agg[k] == nil {
-			agg[k] = &entity.SearchMiss{Kind: m.Kind, FromRegion: m.FromRegion, ToRegion: m.ToRegion}
+			agg[k] = &entity.SearchMiss{Kind: m.Kind, FromRegion: m.FromRegion, ToRegion: m.ToRegion, FromDistrict: m.FromDistrict, ToDistrict: m.ToDistrict}
 		}
 		agg[k].Searches++
 		agg[k].People++
@@ -446,6 +446,24 @@ func (r *AdminRepository) FreeDrivers(_ context.Context, now, since time.Time) (
 		}
 	}
 	st.DriversRecent = int64(len(people))
+	for _, o := range r.s.availOut {
+		if o.at.Before(since) {
+			continue
+		}
+		switch o.outcome {
+		case "found_safar":
+			st.FoundSafarRecent++
+		case "found_other":
+			st.FoundOtherRecent++
+		case "busy":
+			st.BusyRecent++
+		}
+	}
+	for _, c := range r.s.availCont {
+		if !c.at.Before(since) {
+			st.CallsRecent++
+		}
+	}
 	return st, nil
 }
 

@@ -88,6 +88,10 @@ export function StatsTab() {
               <Tile value={free.data.marks_recent} label={t('admin.stats.freeMarksWeek')} />
               <Tile value={free.data.drivers_recent} label={t('admin.stats.freeDriversWeek')} />
               <Tile value={free.data.marks_total} label={t('admin.stats.freeMarksTotal')} />
+              <Tile value={free.data.calls_recent} label={t('admin.stats.freeCallsWeek')} />
+              <Tile value={free.data.found_safar_recent} label={t('admin.stats.freeFoundSafarWeek')} accent />
+              <Tile value={free.data.found_other_recent} label={t('admin.stats.freeFoundOtherWeek')} />
+              <Tile value={free.data.busy_recent} label={t('admin.stats.freeBusyWeek')} />
             </div>
             {free.data.by_region.length > 0 && (
               <>
@@ -119,7 +123,8 @@ export function StatsTab() {
                 {shares.data.top.map((x) => (
                   <Link key={x.listing_id} to={toListing(x.listing_id)} className={s.routeRow}>
                     <span className={s.routeName}>
-                      {x.kind === 'offer' ? '🚕' : '🙋'} {t(`regions.${x.from_region}` as 'regions.toshkent_sh')} → {t(`regions.${x.to_region}` as 'regions.toshkent_sh')}
+                      {x.kind === 'offer' ? '🚕' : '🙋'} {t(`regions.${x.from_region}` as 'regions.toshkent_sh')} →{' '}
+                      {t(`regions.${x.to_region}` as 'regions.toshkent_sh')}
                       <span className={s.total}> · {x.owner_name}</span>
                     </span>
                     <span className={s.count}>{formatNumber(x.shares)}</span>

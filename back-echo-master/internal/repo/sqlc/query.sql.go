@@ -40,6 +40,77 @@ func (q *Queries) AddVerificationFile(ctx context.Context, arg AddVerificationFi
 	return i, err
 }
 
+const availabilityCounterparts = `-- name: AvailabilityCounterparts :many
+SELECT c.viewer_id AS profile_id, p.first_name, p.car_brand, p.car_model, p.role
+FROM availability_contacts c
+JOIN profiles p ON p.id = c.viewer_id
+WHERE c.driver_id = $1 AND c.created_at >= $2::timestamptz AND p.blocked_at IS NULL
+ORDER BY c.created_at DESC
+LIMIT 10
+`
+
+type AvailabilityCounterpartsParams struct {
+	DriverID uuid.UUID          `json:"driver_id"`
+	Since    pgtype.Timestamptz `json:"since"`
+}
+
+type AvailabilityCounterpartsRow struct {
+	ProfileID uuid.UUID `json:"profile_id"`
+	FirstName string    `json:"first_name"`
+	CarBrand  string    `json:"car_brand"`
+	CarModel  string    `json:"car_model"`
+	Role      string    `json:"role"`
+}
+
+// Böş haydovçiga oxirgi vaqtda qönğiroq qilgan yölovçilar («Kim bilan ketdingiz?»)
+func (q *Queries) AvailabilityCounterparts(ctx context.Context, arg AvailabilityCounterpartsParams) ([]AvailabilityCounterpartsRow, error) {
+	rows, err := q.db.Query(ctx, availabilityCounterparts, arg.DriverID, arg.Since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AvailabilityCounterpartsRow
+	for rows.Next() {
+		var i AvailabilityCounterpartsRow
+		if err := rows.Scan(
+			&i.ProfileID,
+			&i.FirstName,
+			&i.CarBrand,
+			&i.CarModel,
+			&i.Role,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const availabilityRelated = `-- name: AvailabilityRelated :one
+SELECT EXISTS (
+    SELECT 1 FROM availability_contacts c
+    WHERE ((c.driver_id = $1 AND c.viewer_id = $2) OR (c.driver_id = $2 AND c.viewer_id = $1))
+      AND c.created_at >= $3::timestamptz
+)::boolean AS related
+`
+
+type AvailabilityRelatedParams struct {
+	A     uuid.UUID          `json:"a"`
+	B     uuid.UUID          `json:"b"`
+	Since pgtype.Timestamptz `json:"since"`
+}
+
+// Ikki odam «Hozir böşman» orqali boğlanganmi (qaysi biri haydovçi bölişidan qat'i nazar)
+func (q *Queries) AvailabilityRelated(ctx context.Context, arg AvailabilityRelatedParams) (bool, error) {
+	row := q.db.QueryRow(ctx, availabilityRelated, arg.A, arg.B, arg.Since)
+	var related bool
+	err := row.Scan(&related)
+	return related, err
+}
+
 const availableDriversToNotify = `-- name: AvailableDriversToNotify :many
 SELECT p.id, p.telegram_id, p.language_code
 FROM driver_availability a
@@ -677,7 +748,17 @@ func (q *Queries) CreateReport(ctx context.Context, arg CreateReportParams) (Rep
 
 const createSearchMiss = `-- name: CreateSearchMiss :exec
 INSERT INTO search_misses (profile_id, kind, from_region, to_region, from_district, to_district, date)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+SELECT $1::uuid, $2::text, $3::text, $4::text,
+       $5::text, $6::text, $7::date
+WHERE NOT EXISTS (
+    SELECT 1 FROM search_misses m
+    WHERE m.profile_id IS NOT DISTINCT FROM $1::uuid
+      AND m.kind = $2::text
+      AND m.from_region = $3::text AND m.to_region = $4::text
+      AND m.from_district = $5::text AND m.to_district = $6::text
+      AND m.date IS NOT DISTINCT FROM $7::date
+      AND m.created_at > NOW() - INTERVAL '30 minutes'
+)
 `
 
 type CreateSearchMissParams struct {
@@ -690,6 +771,7 @@ type CreateSearchMissParams struct {
 	Date         pgtype.Date `json:"date"`
 }
 
+// Bir odamning bir xil qidiruvi 30 daqiqada bir marta yoziladi (sahifa har 20 soniyada yangilanadi — sanoq şişmasin)
 func (q *Queries) CreateSearchMiss(ctx context.Context, arg CreateSearchMissParams) error {
 	_, err := q.db.Exec(ctx, createSearchMiss,
 		arg.ProfileID,
@@ -2258,6 +2340,21 @@ func (q *Queries) LogAvailability(ctx context.Context, arg LogAvailabilityParams
 	return err
 }
 
+const logAvailabilityOutcome = `-- name: LogAvailabilityOutcome :exec
+INSERT INTO availability_outcomes (profile_id, region, outcome) VALUES ($1, $2, $3)
+`
+
+type LogAvailabilityOutcomeParams struct {
+	ProfileID uuid.UUID `json:"profile_id"`
+	Region    string    `json:"region"`
+	Outcome   string    `json:"outcome"`
+}
+
+func (q *Queries) LogAvailabilityOutcome(ctx context.Context, arg LogAvailabilityOutcomeParams) error {
+	_, err := q.db.Exec(ctx, logAvailabilityOutcome, arg.ProfileID, arg.Region, arg.Outcome)
+	return err
+}
+
 const markAllNotificationsRead = `-- name: MarkAllNotificationsRead :execrows
 UPDATE notifications SET read_at = NOW() WHERE profile_id = $1 AND read_at IS NULL
 `
@@ -2380,6 +2477,26 @@ func (q *Queries) PurgeVerificationFiles(ctx context.Context, verificationID uui
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const ratedWithoutListingSince = `-- name: RatedWithoutListingSince :one
+SELECT EXISTS (
+    SELECT 1 FROM ratings r
+    WHERE r.from_profile_id = $1 AND r.to_profile_id = $2 AND r.listing_id IS NULL AND r.created_at >= $3::timestamptz
+)::boolean AS rated
+`
+
+type RatedWithoutListingSinceParams struct {
+	FromProfileID uuid.UUID          `json:"from_profile_id"`
+	ToProfileID   uuid.UUID          `json:"to_profile_id"`
+	Since         pgtype.Timestamptz `json:"since"`
+}
+
+func (q *Queries) RatedWithoutListingSince(ctx context.Context, arg RatedWithoutListingSinceParams) (bool, error) {
+	row := q.db.QueryRow(ctx, ratedWithoutListingSince, arg.FromProfileID, arg.ToProfileID, arg.Since)
+	var rated bool
+	err := row.Scan(&rated)
+	return rated, err
 }
 
 const recurringTripsToAsk = `-- name: RecurringTripsToAsk :many
@@ -2858,6 +2975,21 @@ func (q *Queries) UpsertAvailability(ctx context.Context, arg UpsertAvailability
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const upsertAvailabilityContact = `-- name: UpsertAvailabilityContact :exec
+INSERT INTO availability_contacts (driver_id, viewer_id) VALUES ($1, $2)
+ON CONFLICT (driver_id, viewer_id) DO UPDATE SET created_at = NOW()
+`
+
+type UpsertAvailabilityContactParams struct {
+	DriverID uuid.UUID `json:"driver_id"`
+	ViewerID uuid.UUID `json:"viewer_id"`
+}
+
+func (q *Queries) UpsertAvailabilityContact(ctx context.Context, arg UpsertAvailabilityContactParams) error {
+	_, err := q.db.Exec(ctx, upsertAvailabilityContact, arg.DriverID, arg.ViewerID)
+	return err
 }
 
 const upsertContact = `-- name: UpsertContact :execrows

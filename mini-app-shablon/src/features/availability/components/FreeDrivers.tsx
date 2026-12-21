@@ -5,7 +5,7 @@ import { carName, toUser } from '@/shared/config'
 import { useHaptic } from '@/shared/hooks'
 import { Avatar, Section } from '@/shared/ui'
 import { formatDate, formatPhone, phoneHref } from '@/shared/utils'
-import { useAvailableDrivers } from '../api/availability'
+import { availabilityApi, useAvailableDrivers } from '../api/availability'
 import s from './FreeDrivers.module.css'
 
 /** Yo'lovchi qidiruvi ostida: shu viloyatda hozir bo'sh haydovchilar — telefoni bilan. */
@@ -41,7 +41,16 @@ export function FreeDrivers({ region }: { region: string }) {
                   <span className={s.phone}>{formatPhone(d.phone)}</span>
                 </span>
               </button>
-              <a href={phoneHref(d.phone)} className={s.call} onClick={() => haptic.impact('medium')} aria-label={formatPhone(d.phone)}>
+              <a
+                href={phoneHref(d.phone)}
+                className={s.call}
+                onClick={() => {
+                  haptic.impact('medium')
+                  // kim qönğiroq qilgani — «Kim bilan ketdingiz?» va statistika uçun
+                  availabilityApi.contact(d.profile_id).catch(() => undefined)
+                }}
+                aria-label={formatPhone(d.phone)}
+              >
                 <Phone size={20} />
               </a>
             </li>
