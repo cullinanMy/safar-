@@ -115,7 +115,7 @@ func registerAvailability(api huma.API, svc *availability.Service) {
 		return nil, nil
 	})
 
-	type CloseInput struct {
+	type FreeCloseInput struct {
 		Body struct {
 			Outcome string `json:"outcome" enum:"found_safar,found_other,busy" doc:"found_safar — Safar orqali yo'lovchi topdi, found_other — boshqa joydan, busy — shunchaki band"`
 		}
@@ -123,7 +123,7 @@ func registerAvailability(api huma.API, svc *availability.Service) {
 	Register(api, TelegramOperation(huma.Operation{
 		OperationID: "availability-close", Method: stdhttp.MethodPost, Path: "/me/availability/close",
 		Summary: "I am busy now — with the answer \"did you find a passenger?\"", Tags: tags, DefaultStatus: stdhttp.StatusNoContent,
-	}), func(ctx context.Context, in *CloseInput) (*struct{}, error) {
+	}), func(ctx context.Context, in *FreeCloseInput) (*struct{}, error) {
 		p, err := currentProfile(ctx)
 		if err != nil {
 			return nil, err

@@ -17,6 +17,7 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/observability"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/repo/memory"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/security"
+	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/availability"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/feedback"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/greeting"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/health"
@@ -62,6 +63,9 @@ func newSafarTestServer(t *testing.T, environment string, devAuth bool) *safarCl
 		Profiles:        profile.NewService(store.Profiles(), store.Listings()),
 		Listings:        listing.NewService(store.Listings()),
 		Feedback:        feedback.NewService(store.Feedback(), store.Listings()),
+		// Hamma endpointlar ro'yxatdan o'tsin: Huma tur nomlari to'qnashsa (masalan, ikkita "CloseInput"),
+		// server ishga tushganda panic bo'ladi — buni CI'da shu yerda ushlaymiz.
+		Availability: availability.NewService(store.Availability(), nil, "https://safar.test", zerolog.Nop()),
 	})
 	return &safarClient{t: t, srv: srv, signer: validator}
 }
