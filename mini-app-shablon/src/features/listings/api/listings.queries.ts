@@ -68,16 +68,6 @@ export function useListingQuery(id: string) {
   return useQuery(listingsQueries.detail(id, queryClient))
 }
 
-/** Egasi uçun: özining eʼlonini kim kördi / kim boğlandi */
-export function useOwnListingAudience(id: string) {
-  return useQuery({
-    queryKey: [...listingsKeys.all, 'audience', id],
-    queryFn: ({ signal }) => listingsApi.audience(id, signal),
-    enabled: Boolean(id),
-    staleTime: 15_000,
-  })
-}
-
 export function useMyListingsQuery() {
   return useQuery(listingsQueries.mine())
 }

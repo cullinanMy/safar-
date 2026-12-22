@@ -5,7 +5,6 @@ export const paths = {
   settings: '/settings',
   listingNew: '/new',
   listingDetail: '/listings/:id',
-  listingAudience: '/listings/:id/audience',
   myListings: '/my',
   profile: '/profile',
   onboarding: '/onboarding',
@@ -20,7 +19,6 @@ export const paths = {
 
 /** Parametrli yo'llar uchun yordamchilar. */
 export const toListing = (id: string) => `/listings/${id}`
-export const toListingAudience = (id: string) => `/listings/${id}/audience`
 export const toUser = (id: string) => `/u/${id}`
 export const toAdminUser = (id: string) => `/admin/users/${id}`
 export const toAdminListingAudience = (id: string) => `/admin/listings/${id}/audience`

@@ -11,10 +11,6 @@ export const listingsRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/ListingDetailPage')).default }),
   },
   {
-    path: paths.listingAudience,
-    lazy: async () => ({ Component: (await import('./pages/ListingAudiencePage')).default }),
-  },
-  {
     path: paths.listingNew,
     lazy: async () => ({ Component: (await import('./pages/CreateListingPage')).default }),
   },

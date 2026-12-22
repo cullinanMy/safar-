@@ -190,21 +190,6 @@ func (s *Service) RecordView(ctx context.Context, viewer entity.Profile, listing
 	return s.trips.RecordView(ctx, listingID, viewer.ID)
 }
 
-// Audience: who opened the owner's own listing and who tapped call/write. Only the owner may see it.
-func (s *Service) Audience(ctx context.Context, owner entity.Profile, listingID uuid.UUID) (entity.ListingAudience, error) {
-	l, err := s.listings.GetByID(ctx, listingID)
-	if errors.Is(err, repo.ErrNotFound) {
-		return entity.ListingAudience{}, ErrNotFound
-	}
-	if err != nil {
-		return entity.ListingAudience{}, err
-	}
-	if l.OwnerID != owner.ID {
-		return entity.ListingAudience{}, ErrForbidden
-	}
-	return s.trips.Audience(ctx, listingID)
-}
-
 // RecordShare: "Ulashish" tugmasi bosildi — faqat statistika uchun.
 func (s *Service) RecordShare(ctx context.Context, p entity.Profile, listingID uuid.UUID) error {
 	if _, err := s.listings.GetByID(ctx, listingID); err != nil {
