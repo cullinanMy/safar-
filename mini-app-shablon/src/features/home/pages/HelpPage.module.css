@@ -77,3 +77,16 @@
 .cta > * {
   flex: 1;
 }
+
+.videoHint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-hint);
+}
+
+.videos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

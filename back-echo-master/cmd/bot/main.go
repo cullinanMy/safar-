@@ -27,6 +27,7 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/recurring"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/relay"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/trip"
+	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/tutorial"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/verification"
 )
 
@@ -57,6 +58,7 @@ func run(ctx context.Context, cfg config.Config) error {
 	var verify *verification.Service
 	var regular *recurring.Service
 	var relaySvc *relay.Service
+	var tutorialStore tutorial.Store
 	if cfg.Database.DSN != "" {
 		pool, err := platformpostgres.NewPool(ctx, cfg.Database)
 		if err != nil {
@@ -72,6 +74,7 @@ func run(ctx context.Context, cfg config.Config) error {
 		trips = trip.NewService(repopostgres.NewTripRepository(queries), listings, profiles, nil, cfg.Telegram.WebAppURL, logger).WithNotifier(bell)
 		// Botga yozilgan oddiy matn → adminlarga; admin reply → foydalanuvchiga
 		relaySvc = relay.NewService(profiles, textSender{client}, cfg.Telegram.AdminIDs, logger).WithStore(repopostgres.NewInboxRepository(queries))
+		tutorialStore = repopostgres.NewTutorialRepository(queries)
 		// Haydovchi hujjatlari: /start verify → rasmlar → adminga xabar
 		verify = verification.NewService(repopostgres.NewVerificationRepository(queries), profiles, repopostgres.NewAdminRepository(queries),
 			verifyBot{client}, client, cfg.Telegram.AdminIDs, cfg.Telegram.BotUsername, cfg.Telegram.WebAppURL, logger).WithNotifier(bell)
@@ -87,6 +90,12 @@ func run(ctx context.Context, cfg config.Config) error {
 			trips.OnClosed(ch.ListingClosed)
 			defer ch.Wait()
 		}
+	}
+
+	// Qo'llanma videolari: /start da ro'yxatdan o'tish videolari, /video (/yordam, /help) — hammasi
+	tutorials := tutorial.NewService(cfg.Media.TutorialsDir, client, tutorialStore, logger)
+	if !tutorials.Enabled() {
+		logger.Warn().Str("dir", cfg.Media.TutorialsDir).Msg("tutorial videos not found — disabled")
 	}
 
 	if err := client.SetMenuButton(ctx, replies.MenuButtonText(), replies.WebAppURL()); err != nil {
@@ -113,7 +122,9 @@ func run(ctx context.Context, cfg config.Config) error {
 		for _, update := range updates {
 			offset = update.UpdateID + 1
 			if cq := update.CallbackQuery; cq != nil && cq.From != nil {
-				if strings.HasPrefix(cq.Data, "vf:") {
+				if strings.HasPrefix(cq.Data, tutorial.CallbackPrefix) {
+					handleTutorialCallback(ctx, client, tutorials, cq, logger)
+				} else if strings.HasPrefix(cq.Data, "vf:") {
 					handleVerifyCallback(ctx, client, verify, cq, logger)
 				} else if strings.HasPrefix(cq.Data, recurring.CallbackPrefix) {
 					handleRecurringCallback(ctx, client, regular, cq, logger)
@@ -164,6 +175,11 @@ func run(ctx context.Context, cfg config.Config) error {
 					continue
 				}
 			}
+			command, _, _ := strings.Cut(strings.TrimSpace(strings.SplitN(msg.Text+" ", " ", 2)[0]), "@")
+			if (command == "/video" || command == "/yordam") && tutorials.Enabled() {
+				sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, tutorial.All, logger)
+				continue
+			}
 			reply, ok := replies.Handle(msg.Text, msg.From.LanguageCode, msg.From.ID)
 			if !ok {
 				continue
@@ -177,7 +193,53 @@ func run(ctx context.Context, cfg config.Config) error {
 			if err := client.SendMessage(ctx, out); err != nil {
 				logger.Warn().Err(err).Int64("chat_id", msg.Chat.ID).Msg("send message")
 			}
+			// /start: qanday ro'yxatdan o'tiladi — ikkita video tugmasi; /help: hamma videolar
+			if tutorials.Enabled() {
+				switch command {
+				case "/start":
+					// faqat oddiy /start (yoki do'st taklifi); e'lon havolasi bilan kelganda emas
+					if args := strings.Fields(msg.Text); len(args) > 1 && !strings.HasPrefix(args[1], "r_") {
+						break
+					}
+					sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, []tutorial.Name{tutorial.DriverLogin, tutorial.PassengerLogin}, logger)
+				case "/help":
+					sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, tutorial.All, logger)
+				}
+			}
 		}
+	}
+}
+
+// sendTutorialMenu: "📹 Video qo'llanma" with one button per video (the bot sends the video on tap).
+func sendTutorialMenu(ctx context.Context, client *telegram.Client, chatID int64, lang string, names []tutorial.Name, logger zerolog.Logger) {
+	text := "📹 Video qöllanma — qaysi biri kerak?"
+	if len(names) == 2 {
+		text = "📹 Qanday röyxatdan ötiladi — qisqa video:"
+	}
+	if strings.HasPrefix(lang, "ru") {
+		text = "📹 Видеоинструкции — что показать?"
+		if len(names) == 2 {
+			text = "📹 Как зарегистрироваться — короткое видео:"
+		}
+	}
+	rows := make([][]telegram.InlineKeyboardButton, 0, len(names))
+	for _, n := range names {
+		rows = append(rows, []telegram.InlineKeyboardButton{{Text: tutorial.ButtonText(n, lang), CallbackData: tutorial.CallbackPrefix + string(n)}})
+	}
+	if err := client.SendKeyboard(ctx, chatID, text, &telegram.InlineKeyboardMarkup{InlineKeyboard: rows}); err != nil {
+		logger.Warn().Err(err).Int64("chat_id", chatID).Msg("tutorial: menu")
+	}
+}
+
+func handleTutorialCallback(ctx context.Context, client *telegram.Client, tutorials *tutorial.Service, cq *telegram.CallbackQuery, logger zerolog.Logger) {
+	_ = client.AnswerCallback(ctx, cq.ID, "")
+	name := tutorial.Name(strings.TrimPrefix(cq.Data, tutorial.CallbackPrefix))
+	chatID := cq.From.ID
+	if cq.Message != nil {
+		chatID = cq.Message.Chat.ID
+	}
+	if err := tutorials.Send(ctx, chatID, name, cq.From.LanguageCode); err != nil {
+		logger.Warn().Err(err).Str("video", string(name)).Msg("tutorial: send")
 	}
 }
 

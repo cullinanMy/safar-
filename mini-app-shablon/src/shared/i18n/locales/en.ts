@@ -251,6 +251,7 @@ export const en: TranslationSchema = {
     not_delivered: 'Not delivered (Telegram error). Try again a bit later',
     bot_blocked: 'Not delivered: the user blocked the bot or deleted the account',
     not_started: 'Not delivered: this person never opened the bot (didn’t press Start), and a bot can’t write first. If they have a username, message them in Telegram yourself',
+    no_videos: 'Videos are not available yet',
   },
   support: {
     title: 'Support the project',
@@ -764,6 +765,13 @@ export const en: TranslationSchema = {
   },
   help: {
     title: 'How it works',
+    videoTitle: 'Video guide',
+    videoHint: 'Tap a button — the bot sends the video to your Telegram chat.',
+    video_driver_login: 'Driver sign-up',
+    video_passenger_login: 'Passenger sign-up',
+    video_finding_passenger: 'Finding passengers',
+    video_finding_driver: 'Finding a driver',
+    videoSent: 'The video was sent to the bot chat. Watch it now?',
     forPassenger: 'Passenger',
     forDriver: 'Driver',
     passengerTitle: 'Using Safar as a passenger',

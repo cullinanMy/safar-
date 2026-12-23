@@ -367,3 +367,11 @@ CREATE TABLE "availability_outcomes" (
   "created_at" timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX "availability_outcomes_created_idx" ON "availability_outcomes" ("created_at");
+
+-- Qöllanma videolari: kimga qaysi video avtomatik yuborilgan (bir marta)
+CREATE TABLE "tutorial_sent" (
+  "profile_id" uuid NOT NULL REFERENCES "profiles" ("id") ON DELETE CASCADE,
+  "name" text NOT NULL,
+  "sent_at" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY ("profile_id", "name")
+);

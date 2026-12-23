@@ -35,6 +35,7 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/subscription"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/support"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/trip"
+	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/tutorial"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/verification"
 )
 
@@ -73,6 +74,7 @@ type Dependencies struct {
 	Photos        *photo.Service
 	Availability  *availability.Service
 	Inbox         *inbox.Service
+	Tutorials     *tutorial.Service
 }
 
 type authUserResponse struct {
@@ -175,6 +177,9 @@ func NewServer(deps Dependencies) *Server {
 		}
 		if deps.Availability != nil {
 			registerAvailability(telegramAPI, deps.Availability)
+		}
+		if deps.Tutorials != nil {
+			registerTutorials(telegramAPI, deps.Tutorials)
 		}
 		if deps.Photos != nil {
 			registerPhotos(telegramAPI, deps.Photos)

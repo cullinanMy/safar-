@@ -24,3 +24,6 @@ back-echo-master/.golangci-lint-cache/
 # IDE
 .idea/
 .vscode/
+
+# Asl videolar (katta, .MOV) — gitga kirmaydi; botga siqilgan nusxalari boradi
+safar_video/

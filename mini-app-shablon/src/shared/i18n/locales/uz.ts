@@ -256,6 +256,7 @@ export const uz = {
     not_delivered: 'Yetkazib bölmadi (Telegram xatosi). Birozdan keyin qayta urinib köring',
     bot_blocked: 'Yetkazib bölmadi: foydalanuvçi botni bloklagan yoki akkauntini öçirgan',
     not_started: 'Yetkazib bölmadi: bu odam botni heç oçmagan (Start bosmagan) — bot birinçi bölib yoza olmaydi. Username bölsa, Telegramʼda özingiz yozing',
+    no_videos: 'Videolar hali qöyilmagan',
   },
   support: {
     title: 'Loyihani qöllab-quvvatlaş',
@@ -769,6 +770,13 @@ export const uz = {
   },
   help: {
     title: 'Yöriqnoma',
+    videoTitle: 'Video qöllanma',
+    videoHint: 'Tugmani bosing — bot videoni Telegram çatingizga yuboradi.',
+    video_driver_login: 'Haydovçi röyxatdan ötişi',
+    video_passenger_login: 'Yölovçi röyxatdan ötişi',
+    video_finding_passenger: 'Yölovçi (mijoz) topiş',
+    video_finding_driver: 'Haydovçi topiş',
+    videoSent: 'Video bot çatiga yuborildi. Hozir körasizmi?',
     forPassenger: 'Yölovçi',
     forDriver: 'Haydovçi',
     passengerTitle: 'Yölovçi sifatida qanday foydalaniladi',

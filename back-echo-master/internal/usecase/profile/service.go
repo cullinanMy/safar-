@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/google/uuid"
@@ -32,10 +33,19 @@ type Service struct {
 	// listings get the new phone number when it changes (may be nil in tests).
 	listings repo.ListingRepository
 	newID    func() uuid.UUID
+	// onRole: called (in the background) when the user finishes registration or changes role —
+	// the bot sends the matching how-to video once.
+	onRole func(ctx context.Context, p entity.Profile)
 }
 
 func NewService(profiles repo.ProfileRepository, listings repo.ListingRepository) *Service {
 	return &Service{profiles: profiles, listings: listings, newID: uuid.New}
+}
+
+// WithOnRole sets the hook run after registration or a role change.
+func (s *Service) WithOnRole(fn func(ctx context.Context, p entity.Profile)) *Service {
+	s.onRole = fn
+	return s
 }
 
 // DisplayName is how the user is shown to others.
@@ -125,6 +135,14 @@ func (s *Service) Update(ctx context.Context, profileID uuid.UUID, input UpdateI
 		if err := s.listings.UpdatePhone(ctx, profileID, phone); err != nil {
 			return entity.Profile{}, fmt.Errorf("profile: update listings phone: %w", err)
 		}
+	}
+	// Röyxatdan ötdi (rol va telefon bor) yoki rolini almaşdi — mos qöllanma video (bir marta)
+	if s.onRole != nil && updated.Role.Valid() && updated.Phone != "" && (before.Role != updated.Role || before.Phone == "") {
+		go func(p entity.Profile) {
+			bg, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+			defer cancel()
+			s.onRole(bg, p)
+		}(updated)
 	}
 	return updated, nil
 }

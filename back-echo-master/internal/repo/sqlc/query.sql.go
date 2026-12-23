@@ -2431,6 +2431,25 @@ func (q *Queries) MarkRecurringTripPosted(ctx context.Context, arg MarkRecurring
 	return result.RowsAffected(), nil
 }
 
+const markTutorialSent = `-- name: MarkTutorialSent :execrows
+INSERT INTO tutorial_sent (profile_id, name) VALUES ($1, $2)
+ON CONFLICT (profile_id, name) DO NOTHING
+`
+
+type MarkTutorialSentParams struct {
+	ProfileID uuid.UUID `json:"profile_id"`
+	Name      string    `json:"name"`
+}
+
+// 1 — yangi (yuborish kerak), 0 — oldin yuborilgan
+func (q *Queries) MarkTutorialSent(ctx context.Context, arg MarkTutorialSentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, markTutorialSent, arg.ProfileID, arg.Name)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const profileRatingTags = `-- name: ProfileRatingTags :many
 SELECT t.tag::text AS tag, COUNT(*)::bigint AS total
 FROM ratings r, unnest(r.tags) AS t(tag)
@@ -2817,6 +2836,21 @@ func (q *Queries) SubmitVerification(ctx context.Context, id uuid.UUID) (Verific
 		&i.ReviewedAt,
 	)
 	return i, err
+}
+
+const unmarkTutorialSent = `-- name: UnmarkTutorialSent :exec
+DELETE FROM tutorial_sent WHERE profile_id = $1 AND name = $2
+`
+
+type UnmarkTutorialSentParams struct {
+	ProfileID uuid.UUID `json:"profile_id"`
+	Name      string    `json:"name"`
+}
+
+// Yuborib bölmasa — keyingi safar qayta urinish uçun
+func (q *Queries) UnmarkTutorialSent(ctx context.Context, arg UnmarkTutorialSentParams) error {
+	_, err := q.db.Exec(ctx, unmarkTutorialSent, arg.ProfileID, arg.Name)
+	return err
 }
 
 const updateOpenListingsPhone = `-- name: UpdateOpenListingsPhone :exec

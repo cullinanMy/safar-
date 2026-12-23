@@ -38,6 +38,7 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/subscription"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/support"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/trip"
+	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/tutorial"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/verification"
 )
 
@@ -100,6 +101,15 @@ func New(ctx context.Context, cfg config.Config) (*Application, error) {
 		inboxSender = textSender{bot}
 	}
 	inboxSvc := inbox.NewService(repopostgres.NewInboxRepository(queries), inboxSender, logger)
+
+	// Qo'llanma videolari: rol tanlanganda mos video bir marta; ilovadagi "Yordam"dan istalgan payt
+	var tutorials *tutorial.Service
+	if bot != nil {
+		tutorials = tutorial.NewService(cfg.Media.TutorialsDir, bot, repopostgres.NewTutorialRepository(queries), logger)
+		if !tutorials.Enabled() {
+			logger.Warn().Str("dir", cfg.Media.TutorialsDir).Msg("tutorial videos not found — disabled")
+		}
+	}
 
 	// Ilova ichidagi qo'ng'iroqcha: bot xabarlarining nusxasi
 	bell := notification.NewService(repopostgres.NewNotificationRepository(queries), logger)
@@ -253,7 +263,7 @@ func New(ctx context.Context, cfg config.Config) (*Application, error) {
 		Auth:            authusecase.NewService(userRepo, sessionRepo, tokenManager),
 		TokenManager:    tokenManager,
 		InitData:        initData,
-		Profiles:        profile.NewService(profileRepo, listingRepo),
+		Profiles:        profile.NewService(profileRepo, listingRepo).WithOnRole(tutorials.AfterRole),
 		Listings:        listingSvc,
 		Support:         support.NewService(repopostgres.NewSettingsRepository(queries)),
 		Admin:           adminSvc,
@@ -268,6 +278,7 @@ func New(ctx context.Context, cfg config.Config) (*Application, error) {
 		Availability:    availSvc,
 		Notifications:   bell,
 		Inbox:           inboxSvc,
+		Tutorials:       tutorials,
 	})
 
 	return &Application{

@@ -657,3 +657,12 @@ SELECT EXISTS (
     SELECT 1 FROM ratings r
     WHERE r.from_profile_id = $1 AND r.to_profile_id = $2 AND r.listing_id IS NULL AND r.created_at >= sqlc.arg('since')::timestamptz
 )::boolean AS rated;
+
+-- name: MarkTutorialSent :execrows
+-- 1 — yangi (yuborish kerak), 0 — oldin yuborilgan
+INSERT INTO tutorial_sent (profile_id, name) VALUES ($1, $2)
+ON CONFLICT (profile_id, name) DO NOTHING;
+
+-- name: UnmarkTutorialSent :exec
+-- Yuborib bölmasa — keyingi safar qayta urinish uçun
+DELETE FROM tutorial_sent WHERE profile_id = $1 AND name = $2;

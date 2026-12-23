@@ -56,8 +56,11 @@ services:
       HTTP_RATE_LIMIT_GLOBAL_WINDOW_SEC: "60"
       # Profil va mashina rasmlari shu volume'da (bazada emas)
       MEDIA_DIR: /data/media
+      # Qo'llanma videolari (repo: deploy/media/tutorials/*.mp4)
+      TUTORIALS_DIR: /app/tutorials
     volumes:
       - media:/data/media
+      - ./media/tutorials:/app/tutorials:ro
     expose: ["8080"]
 
   bot:
@@ -74,6 +77,9 @@ services:
       DATABASE_DSN: postgres://safar:${POSTGRES_PASSWORD}@postgres:5432/safar?sslmode=disable
       TELEGRAM_WEB_APP_URL: https://${DOMAIN}
       CONFIG_PATH: /app/config.yml
+      TUTORIALS_DIR: /app/tutorials
+    volumes:
+      - ./media/tutorials:/app/tutorials:ro
 
   web:
     build:

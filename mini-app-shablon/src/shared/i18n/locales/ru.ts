@@ -251,6 +251,7 @@ export const ru: TranslationSchema = {
     not_delivered: 'Не доставлено (ошибка Telegram). Попробуйте чуть позже',
     bot_blocked: 'Не доставлено: пользователь заблокировал бота или удалил аккаунт',
     not_started: 'Не доставлено: этот человек ни разу не открывал бота (не нажал Start) — бот не может написать первым. Если есть username, напишите ему в Telegram сами',
+    no_videos: 'Видео пока не загружены',
   },
   support: {
     title: 'Поддержать проект',
@@ -764,6 +765,13 @@ export const ru: TranslationSchema = {
   },
   help: {
     title: 'Инструкция',
+    videoTitle: 'Видеоинструкция',
+    videoHint: 'Нажмите кнопку — бот пришлёт видео в ваш чат Telegram.',
+    video_driver_login: 'Регистрация водителя',
+    video_passenger_login: 'Регистрация пассажира',
+    video_finding_passenger: 'Как найти пассажиров',
+    video_finding_driver: 'Как найти водителя',
+    videoSent: 'Видео отправлено в чат с ботом. Посмотреть сейчас?',
     forPassenger: 'Пассажир',
     forDriver: 'Водитель',
     passengerTitle: 'Как пользоваться пассажиру',

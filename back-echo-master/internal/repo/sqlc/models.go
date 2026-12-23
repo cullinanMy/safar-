@@ -258,6 +258,12 @@ type SupportMessage struct {
 	CreatedAt       pgtype.Timestamptz `json:"created_at"`
 }
 
+type TutorialSent struct {
+	ProfileID uuid.UUID          `json:"profile_id"`
+	Name      string             `json:"name"`
+	SentAt    pgtype.Timestamptz `json:"sent_at"`
+}
+
 type User struct {
 	ID           uuid.UUID          `json:"id"`
 	Email        string             `json:"email"`

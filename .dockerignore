@@ -9,3 +9,5 @@
 **/*.log
 deploy/backups
 brand
+safar_video
+deploy/media

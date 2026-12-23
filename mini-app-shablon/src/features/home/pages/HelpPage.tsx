@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { CircleHelp, ListChecks } from 'lucide-react'
+import { CircleHelp, ListChecks, PlayCircle } from 'lucide-react'
 import { useMeQuery } from '@/features/profile'
-import { paths } from '@/shared/config'
-import { useHaptic } from '@/shared/hooks'
+import { env, paths } from '@/shared/config'
+import { useErrorMessage, useHaptic } from '@/shared/hooks'
+import { openTelegramLink, showAlert, showConfirm } from '@/shared/lib/telegram'
 import { Banner, Button, Page, Section, SegmentedControl, SupportBlock } from '@/shared/ui'
+import { type TutorialName, useSendTutorial, useTutorials } from '../api/tutorials'
 import s from './HelpPage.module.css'
 
 const STEPS = [1, 2, 3, 4, 5] as const
@@ -18,6 +20,25 @@ export default function HelpPage() {
   const haptic = useHaptic()
   const me = useMeQuery()
   const [who, setWho] = useState<'passenger' | 'driver'>(me.data?.role === 'driver' ? 'driver' : 'passenger')
+  const errorText = useErrorMessage()
+  const tutorials = useTutorials()
+  const sendVideo = useSendTutorial()
+  // Rolga mos ikki video: röyxatdan ötiş va qidiriş
+  const videos: TutorialName[] = who === 'driver' ? ['driver_login', 'finding_passenger'] : ['passenger_login', 'finding_driver']
+  const watch = (name: TutorialName) => {
+    haptic.impact('light')
+    sendVideo.mutate(name, {
+      onSuccess: async () => {
+        haptic.success()
+        // Video bot çatiga keldi — şu yerga ötaylikmi?
+        if ((await showConfirm(t('help.videoSent'))) && env.BOT_USERNAME) openTelegramLink(`https://t.me/${env.BOT_USERNAME}`)
+      },
+      onError: (e) => {
+        haptic.error()
+        void showAlert(errorText(e))
+      },
+    })
+  }
 
   return (
     <Page title={t('help.title')}>
@@ -32,6 +53,26 @@ export default function HelpPage() {
           setWho(v)
         }}
       />
+
+      {tutorials.data?.enabled && (
+        <Section icon={PlayCircle} title={t('help.videoTitle')}>
+          <p className={s.videoHint}>{t('help.videoHint')}</p>
+          <div className={s.videos}>
+            {videos.map((v) => (
+              <Button
+                key={v}
+                block
+                variant="secondary"
+                loading={sendVideo.isPending && sendVideo.variables === v}
+                disabled={sendVideo.isPending}
+                onClick={() => watch(v)}
+              >
+                ▶️ {t(`help.video_${v}` as 'help.video_driver_login')}
+              </Button>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <Section icon={ListChecks} title={who === 'driver' ? t('help.driverTitle') : t('help.passengerTitle')}>
         <ol className={s.steps}>

@@ -30,6 +30,8 @@ type Config struct {
 type Media struct {
 	Storage string `yaml:"storage" env:"MEDIA_STORAGE" env-default:"disk"`
 	Dir     string `yaml:"dir" env:"MEDIA_DIR" env-default:"./data/media"`
+	// TutorialsDir: qo'llanma videolari (<name>.mp4). Bo'sh yoki fayllar yo'q — videolar o'chiq.
+	TutorialsDir string `yaml:"tutorials_dir" env:"TUTORIALS_DIR" env-default:"./media/tutorials"`
 }
 
 type App struct {

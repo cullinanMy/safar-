@@ -359,3 +359,44 @@ func (c *Client) post(ctx context.Context, method, contentType string, body io.R
 	}
 	return nil
 }
+
+// SendVideo uploads a video (data) or re-sends it by fileID, playable while downloading
+// (supports_streaming). Returns the Telegram file_id for re-sending.
+func (c *Client) SendVideo(ctx context.Context, chatID int64, fileID, filename string, data []byte, caption string) (string, error) {
+	var msg struct {
+		Video *struct {
+			FileID string `json:"file_id"`
+		} `json:"video"`
+	}
+	if len(data) == 0 {
+		payload := map[string]any{"chat_id": chatID, "video": fileID, "caption": caption, "supports_streaming": true}
+		if err := c.call(ctx, "sendVideo", payload, &msg); err != nil {
+			return "", err
+		}
+	} else {
+		var body bytes.Buffer
+		w := multipart.NewWriter(&body)
+		_ = w.WriteField("chat_id", strconv.FormatInt(chatID, 10))
+		_ = w.WriteField("supports_streaming", "true")
+		if caption != "" {
+			_ = w.WriteField("caption", caption)
+		}
+		part, err := w.CreateFormFile("video", filename)
+		if err != nil {
+			return "", err
+		}
+		if _, err := part.Write(data); err != nil {
+			return "", err
+		}
+		if err := w.Close(); err != nil {
+			return "", err
+		}
+		if err := c.post(ctx, "sendVideo", w.FormDataContentType(), &body, &msg); err != nil {
+			return "", err
+		}
+	}
+	if msg.Video == nil {
+		return "", nil
+	}
+	return msg.Video.FileID, nil
+}

@@ -24,6 +24,7 @@ import (
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/listing"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/profile"
 	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/subscription"
+	"github.com/your-org/ai-native-backend-go-echo-template/internal/usecase/tutorial"
 )
 
 const testBotToken = "123456:TEST-TOKEN"
@@ -66,6 +67,7 @@ func newSafarTestServer(t *testing.T, environment string, devAuth bool) *safarCl
 		// Hamma endpointlar ro'yxatdan o'tsin: Huma tur nomlari to'qnashsa (masalan, ikkita "CloseInput"),
 		// server ishga tushganda panic bo'ladi — buni CI'da shu yerda ushlaymiz.
 		Availability: availability.NewService(store.Availability(), nil, "https://safar.test", zerolog.Nop()),
+		Tutorials:    tutorial.NewService("", nil, nil, zerolog.Nop()),
 	})
 	return &safarClient{t: t, srv: srv, signer: validator}
 }

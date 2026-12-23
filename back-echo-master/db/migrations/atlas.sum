@@ -1,4 +1,4 @@
-h1:CHB6Ypc2QVDEUQMxtU/Z7FaYqgGf52LBphu240sbCAA=
+h1:TCf8E0TQJ8zvZkxQZK/6zhUYs4ufBAUaXFojcLrcERI=
 202604230001_init.sql h1:Zv24GW5FqdRoiD3VxyDuBLZn/rwmnX7LWc7gLEaZ67I=
 202611040001_add_profiles_listings.sql h1:30qMTdDBsNCsJZ+tHVVamrNUb3k+7R7bTiTxXHUqJEQ=
 202611040002_add_car_brand_amenities.sql h1:QotdVh/7ASsom6obRJdQUlwsc1JW/4qsCrsFWFZEVo0=
@@ -26,3 +26,4 @@ h1:CHB6Ypc2QVDEUQMxtU/Z7FaYqgGf52LBphu240sbCAA=
 202612030001_indexes.sql h1:XbKQ3zsfGSGAdsZEegAbbJC4ksM9juvq9+kOf1BU8Jk=
 202612200001_listing_views.sql h1:JxlmeiGjEjI8cV1LVGbf+WOHedie3MVCkpkaQ8Z1TYc=
 202612210001_availability_outcomes.sql h1:oVn+Jq8ePRJZQDpwSz8afi3Y3BSkN6EEm1n/DmKb32w=
+202612230001_tutorial_sent.sql h1:pn5dfri7iUUOTn2QhUhOA9H8twXH67xUFo5QGF56xN4=
