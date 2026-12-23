@@ -98,6 +98,18 @@ func run(ctx context.Context, cfg config.Config) error {
 		logger.Warn().Str("dir", cfg.Media.TutorialsDir).Msg("tutorial videos not found — disabled")
 	}
 
+	// "/" bosilganda chiqadigan buyruqlar ro'yxati
+	if tutorials.Enabled() {
+		uzCmds := []telegram.BotCommand{{Command: "start", Description: "Boşlaş"}, {Command: "video", Description: "Video qöllanma"}, {Command: "yordam", Description: "Yordam"}}
+		ruCmds := []telegram.BotCommand{{Command: "start", Description: "Начать"}, {Command: "video", Description: "Видеоинструкции"}, {Command: "yordam", Description: "Помощь"}}
+		if err := client.SetCommands(ctx, "", uzCmds); err != nil {
+			logger.Warn().Err(err).Msg("set commands")
+		}
+		if err := client.SetCommands(ctx, "ru", ruCmds); err != nil {
+			logger.Warn().Err(err).Msg("set commands ru")
+		}
+	}
+
 	if err := client.SetMenuButton(ctx, replies.MenuButtonText(), replies.WebAppURL()); err != nil {
 		logger.Warn().Err(err).Msg("set menu button")
 	}
@@ -161,6 +173,12 @@ func run(ctx context.Context, cfg config.Config) error {
 					}
 				}
 			}
+			// Video qo'llanma: /video, /yordam yoki pastdagi tugma (adminga xabar bo'lib ketmasin — relay'dan oldin)
+			command, _, _ := strings.Cut(strings.TrimSpace(strings.SplitN(msg.Text+" ", " ", 2)[0]), "@")
+			if (command == "/video" || command == "/yordam" || tutorial.IsKeyboardText(msg.Text)) && tutorials.Enabled() {
+				sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, tutorial.All, logger)
+				continue
+			}
 			if relaySvc != nil && msg.Text != "" && !strings.HasPrefix(msg.Text, "/") {
 				var replyTo string
 				if msg.ReplyToMessage != nil {
@@ -174,11 +192,6 @@ func run(ctx context.Context, cfg config.Config) error {
 					}
 					continue
 				}
-			}
-			command, _, _ := strings.Cut(strings.TrimSpace(strings.SplitN(msg.Text+" ", " ", 2)[0]), "@")
-			if (command == "/video" || command == "/yordam") && tutorials.Enabled() {
-				sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, tutorial.All, logger)
-				continue
 			}
 			reply, ok := replies.Handle(msg.Text, msg.From.LanguageCode, msg.From.ID)
 			if !ok {
@@ -202,6 +215,14 @@ func run(ctx context.Context, cfg config.Config) error {
 						break
 					}
 					sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, []tutorial.Name{tutorial.DriverLogin, tutorial.PassengerLogin}, logger)
+					// Pastda doim turadigan "📹 Video qo'llanma" tugmasi
+					hint := "👇 Video qöllanmalar har doim pastdagi tugmada."
+					if strings.HasPrefix(msg.From.LanguageCode, "ru") {
+						hint = "👇 Видеоинструкции всегда доступны кнопкой внизу."
+					}
+					if err := client.SendReplyKeyboard(ctx, msg.Chat.ID, hint, [][]string{{tutorial.KeyboardText(msg.From.LanguageCode)}}); err != nil {
+						logger.Warn().Err(err).Msg("tutorial: keyboard")
+					}
 				case "/help":
 					sendTutorialMenu(ctx, client, msg.Chat.ID, msg.From.LanguageCode, tutorial.All, logger)
 				}

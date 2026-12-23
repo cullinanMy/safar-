@@ -174,6 +174,17 @@ func Caption(name Name, lang string) string {
 	return ""
 }
 
+// KeyboardText: the always-visible button under the input field in the bot chat.
+func KeyboardText(lang string) string {
+	return pick(lang, "📹 Видеоинструкции", "📹 Video qöllanma")
+}
+
+// IsKeyboardText: the user tapped that button (any language).
+func IsKeyboardText(text string) bool {
+	text = strings.TrimSpace(text)
+	return text == KeyboardText("uz") || text == KeyboardText("ru")
+}
+
 // ButtonText for menus.
 func ButtonText(name Name, lang string) string {
 	switch name {

@@ -400,3 +400,34 @@ func (c *Client) SendVideo(ctx context.Context, chatID int64, fileID, filename s
 	}
 	return msg.Video.FileID, nil
 }
+
+// BotCommand: an entry in the bot's "/" command list.
+type BotCommand struct {
+	Command     string `json:"command"`
+	Description string `json:"description"`
+}
+
+// SetCommands sets the "/" command list (languageCode "" — default for everyone).
+func (c *Client) SetCommands(ctx context.Context, languageCode string, cmds []BotCommand) error {
+	payload := map[string]any{"commands": cmds}
+	if languageCode != "" {
+		payload["language_code"] = languageCode
+	}
+	return c.call(ctx, "setMyCommands", payload, nil)
+}
+
+// SendReplyKeyboard shows buttons under the input field (always visible); a tap sends the button text.
+func (c *Client) SendReplyKeyboard(ctx context.Context, chatID int64, text string, buttons [][]string) error {
+	rows := make([][]map[string]string, 0, len(buttons))
+	for _, r := range buttons {
+		row := make([]map[string]string, 0, len(r))
+		for _, b := range r {
+			row = append(row, map[string]string{"text": b})
+		}
+		rows = append(rows, row)
+	}
+	return c.call(ctx, "sendMessage", map[string]any{
+		"chat_id": chatID, "text": text,
+		"reply_markup": map[string]any{"keyboard": rows, "resize_keyboard": true, "is_persistent": true},
+	}, nil)
+}

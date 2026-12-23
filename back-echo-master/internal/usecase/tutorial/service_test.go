@@ -104,3 +104,9 @@ func TestAfterRoleOncePerUser(t *testing.T) {
 		t.Fatal("failed send must not be remembered")
 	}
 }
+
+func TestKeyboardText(t *testing.T) {
+	if !IsKeyboardText(KeyboardText("uz")) || !IsKeyboardText(KeyboardText("ru")) || IsKeyboardText("salom") {
+		t.Fatal("keyboard text detection")
+	}
+}
